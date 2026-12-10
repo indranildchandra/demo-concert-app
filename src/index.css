@@ -1,0 +1,117 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-success: #15803D;
+  --color-warning: #B45309;
+
+  --color-light-primary: #972C02;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #B8431B;
+  --color-light-on-primary-container: #FFE5DE;
+  --color-light-secondary: #0051D5;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #316BF3;
+  --color-light-on-secondary-container: #FEFCFF;
+  --color-light-tertiary: #005588;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #006EAE;
+  --color-light-on-tertiary-container: #DDECFF;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+  --color-light-background: #FDF9F5;
+  --color-light-on-background: #1C1C19;
+  --color-light-surface: #FDF9F5;
+  --color-light-surface-dim: #DDD9D6;
+  --color-light-surface-bright: #FDF9F5;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F7F3EF;
+  --color-light-surface-container: #F1EDE9;
+  --color-light-surface-container-high: #EBE7E4;
+  --color-light-surface-container-highest: #E5E2DE;
+  --color-light-on-surface: #1C1C19;
+  --color-light-surface-variant: #FDDBD2;
+  --color-light-on-surface-variant: #58423B;
+  --color-light-outline: #8C7169;
+  --color-light-outline-variant: #E0C0B6;
+  --color-light-inverse-surface: #31302E;
+  --color-light-inverse-on-surface: #F4F0EC;
+  --color-light-inverse-primary: #FFB59E;
+
+  --color-dark-primary: #FFB59E;
+  --color-dark-on-primary: #5E1700;
+  --color-dark-primary-container: #B8431B;
+  --color-dark-on-primary-container: #FFE5DE;
+  --color-dark-secondary: #B4C5FF;
+  --color-dark-on-secondary: #002A78;
+  --color-dark-secondary-container: #0053DB;
+  --color-dark-on-secondary-container: #CDD7FF;
+  --color-dark-tertiary: #98CBFF;
+  --color-dark-on-tertiary: #003354;
+  --color-dark-tertiary-container: #006EAE;
+  --color-dark-on-tertiary-container: #DDECFF;
+  --color-dark-error: #FFB4AB;
+  --color-dark-on-error: #690005;
+  --color-dark-error-container: #93000A;
+  --color-dark-on-error-container: #FFDAD6;
+  --color-dark-background: #141311;
+  --color-dark-on-background: #E5E2DE;
+  --color-dark-surface: #141311;
+  --color-dark-surface-dim: #141311;
+  --color-dark-surface-bright: #3A3937;
+  --color-dark-surface-container-lowest: #0F0E0C;
+  --color-dark-surface-container-low: #1C1C19;
+  --color-dark-surface-container: #20201D;
+  --color-dark-surface-container-high: #2B2A28;
+  --color-dark-surface-container-highest: #363532;
+  --color-dark-on-surface: #E5E2DE;
+  --color-dark-surface-variant: #58423B;
+  --color-dark-on-surface-variant: #E0C0B6;
+  --color-dark-outline: #A78A82;
+  --color-dark-outline-variant: #58423B;
+  --color-dark-inverse-surface: #E5E2DE;
+  --color-dark-inverse-on-surface: #31302E;
+  --color-dark-inverse-primary: #A93810;
+
+  --font-display: "Red Hat Display", system-ui, sans-serif;
+  --font-headline: "Red Hat Display", system-ui, sans-serif;
+  --font-title: "Commissioner", system-ui, sans-serif;
+  --font-body: "Commissioner", system-ui, sans-serif;
+  --font-label: "Commissioner", system-ui, sans-serif;
+  --font-mono: "Red Hat Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+    font-family: var(--font-body);
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+.safe-pt {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-pb {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

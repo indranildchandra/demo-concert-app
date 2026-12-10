@@ -1,0 +1,8 @@
+{
+  "name": "THALAM — Squad Booking & Split-Pay",
+  "description": "Mobile-first concert squad ticket booking and instant UPI split-pay web app for live shows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

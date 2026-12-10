@@ -1,0 +1,322 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THALAM — Squad Booking &amp; Split-Pay</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="e57cd8314785da72===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'warning': '#B45309',
+        'light-primary': '#972C02',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#B8431B',
+        'light-on-primary-container': '#FFE5DE',
+        'light-secondary': '#0051D5',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#316BF3',
+        'light-on-secondary-container': '#FEFCFF',
+        'light-tertiary': '#005588',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#006EAE',
+        'light-on-tertiary-container': '#DDECFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF9F5',
+        'light-on-background': '#1C1C19',
+        'light-surface': '#FDF9F5',
+        'light-surface-dim': '#DDD9D6',
+        'light-surface-bright': '#FDF9F5',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F3EF',
+        'light-surface-container': '#F1EDE9',
+        'light-surface-container-high': '#EBE7E4',
+        'light-surface-container-highest': '#E5E2DE',
+        'light-on-surface': '#1C1C19',
+        'light-surface-variant': '#FDDBD2',
+        'light-on-surface-variant': '#58423B',
+        'light-outline': '#8C7169',
+        'light-outline-variant': '#E0C0B6',
+        'light-inverse-surface': '#31302E',
+        'light-inverse-on-surface': '#F4F0EC',
+        'light-inverse-primary': '#FFB59E',
+        'dark-primary': '#FFB59E',
+        'dark-on-primary': '#5E1700',
+        'dark-primary-container': '#B8431B',
+        'dark-on-primary-container': '#FFE5DE',
+        'dark-secondary': '#B4C5FF',
+        'dark-on-secondary': '#002A78',
+        'dark-secondary-container': '#0053DB',
+        'dark-on-secondary-container': '#CDD7FF',
+        'dark-tertiary': '#98CBFF',
+        'dark-on-tertiary': '#003354',
+        'dark-tertiary-container': '#006EAE',
+        'dark-on-tertiary-container': '#DDECFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#141311',
+        'dark-on-background': '#E5E2DE',
+        'dark-surface': '#141311',
+        'dark-surface-dim': '#141311',
+        'dark-surface-bright': '#3A3937',
+        'dark-surface-container-lowest': '#0F0E0C',
+        'dark-surface-container-low': '#1C1C19',
+        'dark-surface-container': '#20201D',
+        'dark-surface-container-high': '#2B2A28',
+        'dark-surface-container-highest': '#363532',
+        'dark-on-surface': '#E5E2DE',
+        'dark-surface-variant': '#58423B',
+        'dark-on-surface-variant': '#E0C0B6',
+        'dark-outline': '#A78A82',
+        'dark-outline-variant': '#58423B',
+        'dark-inverse-surface': '#E5E2DE',
+        'dark-inverse-on-surface': '#31302E',
+        'dark-inverse-primary': '#A93810',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@700;800&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-surface flex flex-col relative">
+
+    <!-- Contextual Task Header -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <!-- COMPONENT: button-icon -->
+      <a href="../concert-detail/ConcertDetail.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to pass selection" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant">
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+      </a>
+      <span class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Split with Squad</span>
+      <span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-primary tabular-nums" data-design-text-token="mono-sm">07:45</span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-xl">
+
+      <!-- Gig Summary Strip -->
+      <section class="bg-light-surface-container-lowest rounded-lg border border-light-on-surface p-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Hanumankind · Kochi Pit</h1>
+          <p id="summary-tier" class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">4x Squad Standing · Sat, 21 Dec</p>
+        </div>
+        <span id="summary-total" class="font-mono text-mono-md text-light-primary tabular-nums shrink-0" data-design-text-token="mono-md">₹1,796</span>
+      </section>
+
+      <!-- Squad Members List -->
+      <section aria-labelledby="squad-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 id="squad-heading" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Your Squad (4)</h2>
+          <button type="button" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-secondary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+            <span data-design-text-token="label-md">Add friend</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 gap-gutter-sm" id="squad-members">
+          <!-- Member 1: You -->
+          <div class="squad-row bg-light-surface-container-low rounded-lg border border-light-on-surface p-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-headline text-title-md">D</div>
+              <div class="flex flex-col">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Diya (You)</span>
+                <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Paying your share now</span>
+              </div>
+            </div>
+            <span class="share-amount font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">₹449</span>
+          </div>
+
+          <!-- Member 2 -->
+          <div class="squad-row bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-headline text-title-md">A</div>
+              <div class="flex flex-col">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Arjun Nair</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">@arjun.koc · UPI link</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span class="share-amount font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">₹449</span>
+              <button type="button" aria-label="Remove Arjun Nair" class="remove-member text-light-outline hover:text-light-on-surface">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Member 3 -->
+          <div class="squad-row bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded-full bg-light-tertiary text-light-on-tertiary flex items-center justify-center font-headline text-title-md">M</div>
+              <div class="flex flex-col">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Meera Varma</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">@meera.v · UPI link</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span class="share-amount font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">₹449</span>
+              <button type="button" aria-label="Remove Meera Varma" class="remove-member text-light-outline hover:text-light-on-surface">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Member 4 -->
+          <div class="squad-row bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded-full bg-light-surface-variant text-light-on-surface-variant border border-light-outline-variant flex items-center justify-center font-headline text-title-md">R</div>
+              <div class="flex flex-col">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Rohan Menon</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">@rohan_07 · UPI link</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span class="share-amount font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">₹449</span>
+              <button type="button" aria-label="Remove Rohan Menon" class="remove-member text-light-outline hover:text-light-on-surface">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- UPI App Picker -->
+      <section aria-labelledby="upi-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="upi-heading" class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Pay Your ₹449 via UPI</h2>
+        <div class="grid grid-cols-3 gap-gutter-sm" id="upi-picker">
+          <button type="button" aria-pressed="true" class="upi-btn py-gutter-md px-gutter-sm rounded-lg bg-light-surface-variant border-2 border-light-primary font-label text-label-lg text-light-on-surface text-center">
+            GPay
+          </button>
+          <button type="button" aria-pressed="false" class="upi-btn py-gutter-md px-gutter-sm rounded-lg bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-lg text-light-on-surface text-center">
+            PhonePe
+          </button>
+          <button type="button" aria-pressed="false" class="upi-btn py-gutter-md px-gutter-sm rounded-lg bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-lg text-light-on-surface text-center">
+            Paytm
+          </button>
+        </div>
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+          Passes lock for 15 mins while your squad taps their WhatsApp UPI link.
+        </p>
+      </section>
+
+    </main>
+
+    <!-- Sticky Bottom UPI CTA -->
+    <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-light-surface-container-lowest border-t border-light-on-surface px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex flex-col">
+        <span id="footer-share" class="font-mono text-title-lg text-light-on-surface tabular-nums" data-design-text-token="title-lg">₹449</span>
+        <span id="footer-share-sub" class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Your 1/4 share</span>
+      </div>
+      <!-- COMPONENT: button-primary -->
+      <a href="../booked-qr-pass/BookedQrPass.html" id="pay-cta" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-primary text-light-on-primary border border-light-on-surface shadow-[0_2px_0_0_#1C1C19]">
+        <span id="pay-cta-label" class="font-label text-label-lg tabular-nums" data-design-text-token="label-lg">Pay ₹449 &amp; Send Links</span>
+      </a>
+    </footer>
+
+  </div>
+  <script>
+    (function () {
+      const upiBtns = document.querySelectorAll('.upi-btn');
+      upiBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          upiBtns.forEach((b) => {
+            b.setAttribute('aria-pressed', 'false');
+            b.classList.remove('bg-light-surface-variant', 'border-2', 'border-light-primary');
+            b.classList.add('bg-light-surface-container-lowest', 'border', 'border-light-outline-variant');
+          });
+          btn.setAttribute('aria-pressed', 'true');
+          btn.classList.remove('bg-light-surface-container-lowest', 'border', 'border-light-outline-variant');
+          btn.classList.add('bg-light-surface-variant', 'border-2', 'border-light-primary');
+        });
+      });
+
+      const removeBtns = document.querySelectorAll('.remove-member');
+      removeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const row = btn.closest('.squad-row');
+          if (row) row.remove();
+          const remaining = document.querySelectorAll('.squad-row').length;
+          const total = 1796;
+          const share = Math.round(total / Math.max(remaining, 1));
+          document.getElementById('squad-heading').textContent = 'Your Squad (' + remaining + ')';
+          document.querySelectorAll('.share-amount').forEach((el) => {
+            el.textContent = '₹' + share.toLocaleString('en-IN');
+          });
+          document.getElementById('upi-heading').textContent = 'Pay Your ₹' + share.toLocaleString('en-IN') + ' via UPI';
+          document.getElementById('footer-share').textContent = '₹' + share.toLocaleString('en-IN');
+          document.getElementById('footer-share-sub').textContent = 'Your 1/' + remaining + ' share';
+          document.getElementById('pay-cta-label').textContent = 'Pay ₹' + share.toLocaleString('en-IN') + ' & Send Links';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,1 @@
+Implement this mockup as a React app that works natively in both Android as well as iOS.  You can hotlink images from the html
