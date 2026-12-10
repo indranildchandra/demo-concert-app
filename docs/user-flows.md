@@ -19,7 +19,7 @@ Each flow below lists the screens in order and the reference screenshot for each
 
 1. **Concert detail.** Tap "Pick Passes" on the featured gig or "Select Passes" on a grid card. Choose a tier and a pass count (1 to 8). The footer shows the total and an approximate share per friend.
    `demo/screenshots/mobile/07-concert-detail-pass-selection.webp`
-2. **Split with Squad.** "Continue to Squad Split" starts a 15-minute hold. The squad starts with you and three friends. Equal split is the default.
+2. **Split with Squad.** "Continue to Squad Split" starts a 15-minute hold. The squad starts with you and three friends. Equal split is the default. If the pass count differs from the squad size, a warning offers "Add friend" or "Adjust passes" (shown: 5 passes for 4 people).
    `demo/screenshots/mobile/08-squad-split-equal.webp`
 3. **Add a friend.** "Add friend" opens a sheet with recent contacts or a name plus UPI handle form. Remove a member with the X button. An Undo banner appears.
    `demo/screenshots/mobile/09-add-friend-sheet.webp`
@@ -32,7 +32,11 @@ Each flow below lists the screens in order and the reference screenshot for each
 1. **Booked QR pass.** A QR code, booking reference and pass artwork. "Squad Split Status" shows who has paid, with Copy Link, WhatsApp (native share sheet) and Mark Paid for each pending friend.
    `demo/screenshots/mobile/11-booked-qr-pass.webp`
    Full page: `demo/screenshots/mobile/12-booked-qr-pass-full.webp`
-2. **My Passes before booking.** With no hold and no pass, My Passes shows an empty state that links back to discovery. With an active hold it offers "Pay ₹X & Unlock Pass".
+2. **Back after paying.** Pressing back returns to Split with Squad in a paid state: a "Paid" badge replaces the timer, the UPI picker is replaced by "Paid ₹X via GPay", and the main button is "View Booked QR Pass". There is no second checkout unless the squad, tier or pass count changes.
+   `demo/screenshots/mobile/13-split-after-payment.webp`
+3. **All shares settled.** Once every friend is marked paid, the header reads "Squad Passes Confirmed" with "5/5 Paid", rows switch to "Mark Pending", and the Split Pay draft resets for the next booking.
+   `demo/screenshots/mobile/14-qr-pass-all-settled.webp`
+4. **My Passes before booking.** With no hold and no pass, My Passes shows an empty state that links back to discovery. With an active hold it offers "Pay ₹X & Unlock Pass".
    `demo/screenshots/mobile/06-my-passes-before-booking.webp`
 
 ## Hold rules

@@ -32,7 +32,7 @@ Reference capture: `demo/screenshots/mobile/07-concert-detail-pass-selection.web
 - **Hold start:** `hasActiveHold` starts as `false` on `#home` and `#pass`. It becomes `true` only when entering `#split` (via `"Continue to Squad Split"`, `"Split 4-Way"`, `"Start Squad Split"`, nav `"Split Pay"`, or loading `#split` directly).
 - **Hold timer:** `countdownSeconds` initializes to `15 * 60` (`15:00`) in both state initialization (deep links to `#split`) and `navigateTo('split')`. An interval ticks once per second only while `hasActiveHold` is `true`.
 - **Home banner:** While `hasActiveHold || hasBookedPass` is `true`, `HomeDiscoveryView` shows the active booking strip above the toolbar. When `!hasBookedPass`, clicking the dismiss (`X`) button calls `handleDismissHold`, clearing `hasActiveHold` and syncing `selectedEventId` back to the currently viewed city's headliner if needed.
-- **Hold expiry:** When `countdownSeconds` hits `0`, payment is blocked with an alert and the `SplitSquadView` header replaces the timer badge with `"Re-hold"`. Clicking `"Re-hold"` resets `countdownSeconds` to `15 * 60` and clears the error.
+- **Hold expiry:** When `countdownSeconds` hits `0`, payment is blocked with an inline error message (`role="alert"`) and the `SplitSquadView` header replaces the timer badge with `"Re-hold"`. Clicking `"Re-hold"` resets `countdownSeconds` to `15 * 60` and clears the error.
 
 ## 4. Squad Management and Cost Splitting
 
@@ -57,6 +57,7 @@ Reference captures: `demo/screenshots/mobile/08-squad-split-equal.webp` through 
     - UPI selector is hidden and replaced with `"Paid ₹X via <method>"`.
     - Primary CTA becomes `"View Booked QR Pass"` instead of allowing a second payment.
     - Checkout re-enables only if the user edits the squad, tier, or pass count (which invalidates the provisional pass).
+  - Reference capture: `demo/screenshots/mobile/13-split-after-payment.webp`.
 - **Theme switch scope:** Light and dark mode switching is available only on `#home` (`HomeDiscoveryView`), and modal sheets (`CityPickerSheet`, `AddFriendSheet`) lock background document scrolling while open.
 
 ## 6. QR Gate Pass and Squad Settlement
@@ -67,7 +68,7 @@ Reference captures: `demo/screenshots/mobile/08-squad-split-equal.webp` through 
 - **Booked QR pass (`bookedPass !== null`):** Renders booking reference `THLM-<CITY>-<COUNT>X-<TIER>`, deterministic 21x21 SVG QR matrix, pass artwork (with icon fallback on image error), progress bar, and per-member settlement rows (`flex-wrap` layout to prevent overlap on tablet and truncation on desktop).
 - **Sharing, settling shares, and Split Pay reset:** Pending friend rows offer `"Copy Link"`, `"WhatsApp"` (`navigator.share` with clipboard fallback), and `"Mark Paid"` / `"Mark Pending"` toggle, plus `"Edit Squad"` while shares remain pending. Once all members are marked paid, `"Edit Squad"` hides, the header updates to `"Squad Passes Confirmed"` (`N/N Paid`), the Split Pay draft resets (`4` default members, `equal` split, `GPay`, `15:00` timer, `hasActiveHold = false`) for the next booking, and `My Passes` retains the confirmed `bookedPass`.
 
-Reference captures: `demo/screenshots/mobile/06-my-passes-before-booking.webp`, `11-booked-qr-pass.webp`, `12-booked-qr-pass-full.webp`.
+Reference captures: `demo/screenshots/mobile/06-my-passes-before-booking.webp`, `11-booked-qr-pass.webp`, `12-booked-qr-pass-full.webp`, `14-qr-pass-all-settled.webp`.
 
 ## 7. Hash Navigation and History Sync
 
