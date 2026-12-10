@@ -11,7 +11,7 @@ Read these before changing anything:
 - `docs/architecture.md`: screens, hash routing, state model, money rules
 - `docs/user-workflows.md`: detailed user workflows, state transitions, validation guards and edge cases
 - `docs/user-flows.md`: concise screen order and reference screenshots
-- `docs/issues.md`: known bugs. Check here before "fixing" something that may be intended, and update it when you fix or find an issue.
+- `docs/issues.md`: open bugs only. Check here before "fixing" something that may be intended. Add an entry when you find an issue and delete the entry when you fix it. Do not keep fixed issues in the file.
 
 ## Commands
 
@@ -63,5 +63,5 @@ Keep the file names stable so links in `README.md` and `docs/user-flows.md` keep
 ## Docs to keep in step
 
 - New screen, flow, or state rule: `README.md`, `docs/user-workflows.md`, `docs/user-flows.md`, `docs/architecture.md`
-- Bug found or fixed: `docs/issues.md`
+- Bug found: add it to `docs/issues.md`. Bug fixed: delete its entry from `docs/issues.md`.
 - New command or tool: this file and `docs/testing.md`

@@ -1,6 +1,6 @@
 # Known Issues
 
-Open issues only. When an issue is fixed, delete its entry here; the fix stays in git history and the PR that closed it.
+Open issues only. When an issue is fixed, delete its entry here. Do not mark it fixed or keep a resolved section; git history and the PR that closed it are the record.
 
 Last full check: 10 Dec 2026, against `main` at `2a6a5a0` plus the lockfile fix. Production build (`vite preview`) in Chromium via `scripts/capture_screenshots.py` at:
 
@@ -20,8 +20,6 @@ Every screen and state below was audited at the top, middle and bottom of the pa
 - Split with Squad after paying and pressing back (paid state)
 
 Result: no overlapping elements, no controls hidden under fixed bars, no console errors or uncaught exceptions. The only intentional overlap is the search box's clear (X) button, which sits inside the input; the input reserves 40px of right padding for it.
-
-To confirm the check is not blind, it was also run against the older build from commit `c5c0392`. It caught the settlement-row overlap that existed at tablet width there (7 overlaps on the QR pass screen).
 
 The overlap check now runs every time the screenshots are regenerated, so a layout regression fails the script.
 
