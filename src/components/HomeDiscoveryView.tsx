@@ -30,6 +30,7 @@ interface HomeDiscoveryViewProps {
   hasBookedPass: boolean;
   isDark: boolean;
   onSelectEvent: (eventId: string) => void;
+  onQuickSplitEvent: (eventId: string) => void;
   onQuickResumeSplit: () => void;
   onNavigate: (view: AppView) => void;
   onToggleTheme: () => void;
@@ -52,6 +53,7 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
   hasBookedPass,
   isDark,
   onSelectEvent,
+  onQuickSplitEvent,
   onQuickResumeSplit,
   onNavigate,
   onToggleTheme,
@@ -115,6 +117,7 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
           >
             <button
               type="button"
+              aria-current="page"
               onClick={() => onNavigate('home')}
               className="text-light-primary dark:text-dark-primary underline underline-offset-4 whitespace-nowrap shrink-0"
             >
@@ -342,10 +345,10 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
 
                     <button
                       type="button"
-                      onClick={onQuickResumeSplit}
+                      onClick={() => onQuickSplitEvent(featuredEvent.id)}
                       className="min-h-[48px] px-4 py-3 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-[13px] font-semibold text-light-on-surface dark:text-dark-on-surface whitespace-nowrap hover:border-light-on-surface transition-colors"
                     >
-                      Split 4-Way
+                      Split {squadCount}-Way
                     </button>
                   </div>
                 </div>
@@ -461,6 +464,7 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
         <div className="grid grid-cols-3 items-center h-16">
           <button
             type="button"
+            aria-current="page"
             onClick={() => onNavigate('home')}
             className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-light-primary dark:text-dark-primary"
           >

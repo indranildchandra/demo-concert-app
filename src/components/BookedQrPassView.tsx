@@ -31,6 +31,7 @@ interface BookedQrPassViewProps {
   countdownSeconds: number;
   hasBookedPass: boolean;
   onToggleFriendPaid: (id: string) => void;
+  onBack: () => void;
   onBackToSplit: () => void;
   onNavigate: (view: AppView) => void;
 }
@@ -84,10 +85,12 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
   countdownSeconds,
   hasBookedPass,
   onToggleFriendPaid,
+  onBack,
   onBackToSplit,
   onNavigate,
 }) => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [sharedId, setSharedId] = useState<string | null>(null);
   const [artFailed, setArtFailed] = useState(false);
 
   const qrCells = useMemo(() => buildQrPattern(bookingRef), [bookingRef]);
@@ -135,7 +138,15 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
       }
     }
 
-    await handleCopyLink(member);
+    try {
+      await navigator.clipboard.writeText(message);
+    } catch {
+      // Clipboard fallback in restricted iframes
+    }
+    setSharedId(member.id);
+    window.setTimeout(() => {
+      setSharedId((prev) => (prev === member.id ? null : prev));
+    }, 1800);
   };
 
   if (!hasBookedPass) {
@@ -252,8 +263,8 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
         <div className="max-w-5xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-3">
           <button
             type="button"
-            onClick={onBackToSplit}
-            aria-label="Back to squad split"
+            onClick={onBack}
+            aria-label="Back to previous screen"
             className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-on-surface transition-colors shrink-0"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -275,7 +286,7 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 md:px-6 pt-5 pb-14">
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 md:px-6 pt-5 pb-24 md:pb-14">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start">
           {/* Left Column: Gate QR Ticket Card */}
           <div className="md:col-span-5">
@@ -465,8 +476,17 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
                                 onClick={() => handleShareWhatsApp(member)}
                                 className="min-h-[40px] px-3 py-1.5 rounded-[10px] bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-[12px] font-semibold inline-flex items-center gap-1.5"
                               >
-                                <Share2 className="w-3.5 h-3.5" />
-                                <span>WhatsApp</span>
+                                {sharedId === member.id ? (
+                                  <>
+                                    <Check className="w-3.5 h-3.5" />
+                                    <span>Copied Msg</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Share2 className="w-3.5 h-3.5" />
+                                    <span>WhatsApp</span>
+                                  </>
+                                )}
                               </button>
                             </>
                           )}
@@ -510,6 +530,48 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
           </div>
         </div>
       </main>
+
+      {/* Mobile Bottom Tab Bar */}
+      <nav
+        aria-label="Mobile navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 backdrop-blur-md border-t border-light-outline-variant dark:border-dark-outline-variant safe-pb"
+      >
+        <div className="grid grid-cols-3 items-center h-16">
+          <button
+            type="button"
+            onClick={() => onNavigate('home')}
+            className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >
+            <Compass className="w-5 h-5" />
+            <span className="font-label text-[11px] font-semibold tracking-tight">
+              Discover
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('split')}
+            className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant"
+          >
+            <Users className="w-5 h-5" />
+            <span className="font-label text-[11px] font-semibold tracking-tight">
+              Split Pay
+            </span>
+          </button>
+
+          <button
+            type="button"
+            aria-current="page"
+            onClick={() => onNavigate('pass')}
+            className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-light-primary dark:text-dark-primary"
+          >
+            <Ticket className="w-5 h-5" />
+            <span className="font-label text-[11px] font-semibold tracking-tight">
+              My Passes
+            </span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 };

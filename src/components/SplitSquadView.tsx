@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   UserPlus,
@@ -33,7 +33,10 @@ interface SplitSquadViewProps {
   countdownSeconds: number;
   isDark: boolean;
   removedMember: SquadMember | null;
-  onBackToConcert: () => void;
+  backTarget: 'home' | 'concert';
+  onBack: () => void;
+  onGoToConcert: () => void;
+  onGoToHome: () => void;
   onOpenAddFriend: () => void;
   onRemoveMember: (id: string) => void;
   onUndoRemove: () => void;
@@ -77,7 +80,10 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
   countdownSeconds,
   isDark,
   removedMember,
-  onBackToConcert,
+  backTarget,
+  onBack,
+  onGoToConcert,
+  onGoToHome,
   onOpenAddFriend,
   onRemoveMember,
   onUndoRemove,
@@ -92,6 +98,15 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
 }) => {
   const [isPaying, setIsPaying] = useState(false);
   const [upiError, setUpiError] = useState('');
+  const payTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (payTimeoutRef.current !== null) {
+        window.clearTimeout(payTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const totalAmount = selectedTier.pricePerPass * ticketCount;
   const selfMember = members.find((m) => m.isSelf) ?? members[0];
@@ -105,19 +120,28 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
   const isSplitBalanced = splitDelta === 0;
 
   const handlePayClick = () => {
-    if (!isSplitBalanced) {
+    if (countdownSeconds <= 0) {
+      setUpiError('Your pass hold expired. Tap Re-hold in the top right to lock passes again.');
+      return;
+    }
+    if (splitMode === 'custom' && members.length > 1 && !isSplitBalanced) {
       setUpiError(
         `Adjust custom shares so the split equals ${formatINR(totalAmount)}.`
       );
       return;
     }
-    if (useCustomUpi && !customUpiId.includes('@')) {
-      setUpiError('Enter a valid UPI ID (for example: diya@okicici).');
-      return;
+    if (useCustomUpi) {
+      const trimmedUpi = customUpiId.trim();
+      const upiPattern = /^[a-zA-Z0-9._-]{2,}@[a-zA-Z0-9.-]{2,}$/;
+      if (!upiPattern.test(trimmedUpi)) {
+        setUpiError('Enter a valid UPI ID (for example: diya@okicici).');
+        return;
+      }
     }
     setUpiError('');
     setIsPaying(true);
-    window.setTimeout(() => {
+    payTimeoutRef.current = window.setTimeout(() => {
+      payTimeoutRef.current = null;
       setIsPaying(false);
       onConfirmPay();
     }, 650);
@@ -130,8 +154,12 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
         <div className="max-w-5xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-3">
           <button
             type="button"
-            onClick={onBackToConcert}
-            aria-label="Back to pass selection"
+            onClick={onBack}
+            aria-label={
+              backTarget === 'home'
+                ? 'Back to gig discovery'
+                : 'Back to pass selection'
+            }
             className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-on-surface dark:hover:border-dark-primary transition-colors shrink-0"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -151,7 +179,10 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
           ) : (
             <button
               type="button"
-              onClick={onResetTimer}
+              onClick={() => {
+                setUpiError('');
+                onResetTimer();
+              }}
               className="inline-flex items-center gap-1 font-mono text-[12px] font-medium px-2.5 py-1.5 min-h-[36px] rounded-full bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -180,7 +211,7 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
                 </p>
                 <button
                   type="button"
-                  onClick={onBackToConcert}
+                  onClick={onGoToConcert}
                   className="self-start inline-flex items-center gap-0.5 font-label text-[12px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline py-1"
                 >
                   <span>Change tier or pass count</span>
@@ -327,13 +358,16 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
                               type="number"
                               min={0}
                               max={totalAmount}
+                              placeholder="0"
                               aria-label={`Custom share for ${member.name}`}
-                              value={share}
+                              value={share === 0 ? '' : share}
                               onChange={(e) => {
-                                const parsed = Math.max(
-                                  0,
-                                  parseInt(e.target.value || '0', 10)
-                                );
+                                const raw = e.target.value;
+                                if (raw === '') {
+                                  onChangeCustomAmount(member.id, 0);
+                                  return;
+                                }
+                                const parsed = Math.max(0, parseInt(raw, 10));
                                 onChangeCustomAmount(
                                   member.id,
                                   Number.isNaN(parsed) ? 0 : parsed
@@ -480,12 +514,21 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
               </div>
             </section>
 
-            {/* Subtle Theme Switcher & Guarantee Row */}
+            {/* Subtle Theme Switcher & Discover Link Row */}
             <div className="flex items-center justify-between gap-3 px-1 text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />
-                <span>Zero convenience fee on squad splits</span>
-              </span>
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />
+                  <span>Zero split fee</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={onGoToHome}
+                  className="font-semibold text-light-secondary dark:text-dark-secondary hover:underline py-1 whitespace-nowrap"
+                >
+                  All Kochi Gigs
+                </button>
+              </div>
 
               <button
                 type="button"

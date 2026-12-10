@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CONCERT_CATALOG,
   INITIAL_SQUAD_MEMBERS,
@@ -22,8 +22,22 @@ import { ConcertDetailView } from './components/ConcertDetailView';
 import { BookedQrPassView } from './components/BookedQrPassView';
 import { AddFriendSheet } from './components/AddFriendSheet';
 
+const VALID_VIEWS: AppView[] = ['home', 'concert', 'split', 'pass'];
+
+function getViewFromHash(): AppView {
+  if (typeof window === 'undefined') return 'home';
+  const raw = window.location.hash.replace(/^#/, '') as AppView;
+  return VALID_VIEWS.includes(raw) ? raw : 'home';
+}
+
 export default function App() {
-  const [view, setView] = useState<AppView>('home');
+  const [view, setView] = useState<AppView>(() => getViewFromHash());
+  const viewRef = useRef<AppView>(view);
+  viewRef.current = view;
+
+  const [splitBackTarget, setSplitBackTarget] = useState<'home' | 'concert'>('concert');
+  const [passBackTarget, setPassBackTarget] = useState<'home' | 'split'>('split');
+
   const [selectedEventId, setSelectedEventId] = useState<string>(
     CONCERT_CATALOG[0].id
   );
@@ -36,6 +50,7 @@ export default function App() {
   const [selectedUpi, setSelectedUpi] = useState<UpiAppId>('GPay');
   const [useCustomUpi, setUseCustomUpi] = useState<boolean>(false);
   const [customUpiId, setCustomUpiId] = useState<string>('');
+  const [confirmedPaymentLabel, setConfirmedPaymentLabel] = useState<string>('GPay');
   const [countdownSeconds, setCountdownSeconds] = useState<number>(7 * 60 + 45);
   const [isAddFriendOpen, setIsAddFriendOpen] = useState<boolean>(false);
   const [removedMember, setRemovedMember] = useState<SquadMember | null>(null);
@@ -50,6 +65,46 @@ export default function App() {
     selectedEvent.tiers[0];
 
   const totalAmount = selectedTier.pricePerPass * ticketCount;
+
+  const navigateTo = useCallback((nextView: AppView) => {
+    const current = viewRef.current;
+    if (nextView === 'split' && (current === 'home' || current === 'concert')) {
+      setSplitBackTarget(current);
+    }
+    if (nextView === 'pass' && (current === 'home' || current === 'split')) {
+      setPassBackTarget(current);
+    }
+    if (current !== nextView && typeof window !== 'undefined') {
+      window.history.pushState({ view: nextView }, '', `#${nextView}`);
+    }
+    viewRef.current = nextView;
+    setView(nextView);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, []);
+
+  // Sync browser back/forward history
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const initialView = getViewFromHash();
+    window.history.replaceState({ view: initialView }, '', `#${initialView}`);
+
+    const handlePopState = (event: PopStateEvent) => {
+      const stateView = event.state?.view as AppView | undefined;
+      const resolved =
+        stateView && VALID_VIEWS.includes(stateView)
+          ? stateView
+          : getViewFromHash();
+      setIsAddFriendOpen(false);
+      viewRef.current = resolved;
+      setView(resolved);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   // Sync dark mode class on <html>
   useEffect(() => {
@@ -72,7 +127,7 @@ export default function App() {
   // Compute current share map for every member
   const shares = useMemo(() => {
     const map: Record<string, number> = {};
-    if (splitMode === 'equal') {
+    if (splitMode === 'equal' || members.length <= 1) {
       const equalList = computeEqualShares(totalAmount, members.length);
       members.forEach((member, idx) => {
         map[member.id] = equalList[idx] ?? 0;
@@ -89,14 +144,30 @@ export default function App() {
     return map;
   }, [members, splitMode, totalAmount]);
 
+  const resetEventBookingState = (nextEventId: string, nextTierId: string) => {
+    setSelectedEventId(nextEventId);
+    setSelectedTierId(nextTierId);
+    setHasBookedPass(false);
+    setSplitMode('equal');
+    setMembers((prev) => prev.map((m) => ({ ...m, paid: false, customAmount: undefined })));
+  };
+
   const handleSelectEvent = (eventId: string) => {
     const nextEvent =
       CONCERT_CATALOG.find((e) => e.id === eventId) ?? CONCERT_CATALOG[0];
-    setSelectedEventId(nextEvent.id);
-    setSelectedTierId(nextEvent.tiers[0].id);
-    setHasBookedPass(false);
-    setSplitMode('equal');
-    setView('concert');
+    if (nextEvent.id !== selectedEventId) {
+      resetEventBookingState(nextEvent.id, nextEvent.tiers[0].id);
+    }
+    navigateTo('concert');
+  };
+
+  const handleQuickSplitEvent = (eventId: string) => {
+    const nextEvent =
+      CONCERT_CATALOG.find((e) => e.id === eventId) ?? CONCERT_CATALOG[0];
+    if (nextEvent.id !== selectedEventId) {
+      resetEventBookingState(nextEvent.id, nextEvent.tiers[0].id);
+    }
+    navigateTo('split');
   };
 
   const handleChangeSplitMode = (mode: SplitMode) => {
@@ -109,10 +180,12 @@ export default function App() {
         }))
       );
     }
+    setHasBookedPass(false);
     setSplitMode(mode);
   };
 
   const handleChangeCustomAmount = (id: string, amount: number) => {
+    setHasBookedPass(false);
     setMembers((prev) =>
       prev.map((m) => (m.id === id ? { ...m, customAmount: amount } : m))
     );
@@ -120,6 +193,7 @@ export default function App() {
 
   const handleAddFriend = (newFriend: Omit<SquadMember, 'id' | 'paid'>) => {
     const id = `member-${Date.now()}`;
+    setHasBookedPass(false);
     setMembers((prev) => [
       ...prev,
       {
@@ -135,12 +209,20 @@ export default function App() {
   const handleRemoveMember = (id: string) => {
     const target = members.find((m) => m.id === id);
     if (!target || target.isSelf) return;
+    setHasBookedPass(false);
     setRemovedMember(target);
-    setMembers((prev) => prev.filter((m) => m.id !== id));
+    setMembers((prev) => {
+      const next = prev.filter((m) => m.id !== id);
+      if (next.length <= 1) {
+        setSplitMode('equal');
+      }
+      return next;
+    });
   };
 
   const handleUndoRemove = () => {
     if (!removedMember) return;
+    setHasBookedPass(false);
     setMembers((prev) => [...prev, removedMember]);
     setRemovedMember(null);
   };
@@ -155,7 +237,7 @@ export default function App() {
     .slice(0, 3)
     .toUpperCase()}-${ticketCount}X-${selectedTier.id.slice(0, 3).toUpperCase()}`;
 
-  const paidMethodLabel = useCustomUpi
+  const currentPaymentLabel = useCustomUpi
     ? customUpiId.trim() || 'UPI ID'
     : selectedUpi;
 
@@ -172,10 +254,11 @@ export default function App() {
           hasBookedPass={hasBookedPass}
           isDark={isDark}
           onSelectEvent={handleSelectEvent}
+          onQuickSplitEvent={handleQuickSplitEvent}
           onQuickResumeSplit={() =>
-            setView(hasBookedPass ? 'pass' : 'split')
+            navigateTo(hasBookedPass ? 'pass' : 'split')
           }
-          onNavigate={setView}
+          onNavigate={navigateTo}
           onToggleTheme={() => setIsDark((prev) => !prev)}
         />
       )}
@@ -186,16 +269,19 @@ export default function App() {
           tiers={selectedEvent.tiers}
           selectedTierId={selectedTier.id}
           ticketCount={ticketCount}
-          onBackToHome={() => setView('home')}
+          squadCount={members.length}
+          onBackToHome={() => navigateTo('home')}
           onSelectTier={(tierId) => {
             setSelectedTierId(tierId);
             setHasBookedPass(false);
+            setMembers((prev) => prev.map((m) => ({ ...m, paid: false })));
           }}
           onChangeTicketCount={(count) => {
             setTicketCount(count);
             setHasBookedPass(false);
+            setMembers((prev) => prev.map((m) => ({ ...m, paid: false })));
           }}
-          onContinueToSplit={() => setView('split')}
+          onContinueToSplit={() => navigateTo('split')}
         />
       )}
 
@@ -213,7 +299,10 @@ export default function App() {
           countdownSeconds={countdownSeconds}
           isDark={isDark}
           removedMember={removedMember}
-          onBackToConcert={() => setView('concert')}
+          backTarget={splitBackTarget}
+          onBack={() => navigateTo(splitBackTarget)}
+          onGoToConcert={() => navigateTo('concert')}
+          onGoToHome={() => navigateTo('home')}
           onOpenAddFriend={() => setIsAddFriendOpen(true)}
           onRemoveMember={handleRemoveMember}
           onUndoRemove={handleUndoRemove}
@@ -225,8 +314,9 @@ export default function App() {
           onResetTimer={() => setCountdownSeconds(15 * 60)}
           onToggleTheme={() => setIsDark((prev) => !prev)}
           onConfirmPay={() => {
+            setConfirmedPaymentLabel(currentPaymentLabel);
             setHasBookedPass(true);
-            setView('pass');
+            navigateTo('pass');
           }}
         />
       )}
@@ -238,14 +328,15 @@ export default function App() {
           ticketCount={ticketCount}
           members={members}
           shares={shares}
-          paidMethodLabel={paidMethodLabel}
+          paidMethodLabel={confirmedPaymentLabel}
           selectedUpi={selectedUpi}
           bookingRef={bookingRef}
           countdownSeconds={countdownSeconds}
           hasBookedPass={hasBookedPass}
           onToggleFriendPaid={handleToggleFriendPaid}
-          onBackToSplit={() => setView('split')}
-          onNavigate={setView}
+          onBack={() => navigateTo(passBackTarget)}
+          onBackToSplit={() => navigateTo('split')}
+          onNavigate={navigateTo}
         />
       )}
 

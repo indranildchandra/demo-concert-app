@@ -63,12 +63,12 @@ export const AddFriendSheet: React.FC<AddFriendSheetProps> = ({
     const trimmedName = name.trim();
     const rawHandle = handle.trim();
 
-    if (trimmedName.length < 2) {
-      setError('Enter your friend’s name (at least 2 characters).');
+    if (trimmedName.length < 2 || trimmedName.length > 40) {
+      setError('Enter your friend’s name (2–40 characters).');
       return;
     }
-    if (rawHandle.length < 3) {
-      setError('Enter a UPI handle or @username (e.g. @kiran.upi).');
+    if (/\s/.test(rawHandle) || !/^@?[a-zA-Z0-9._@-]{3,40}$/.test(rawHandle)) {
+      setError('Enter a valid handle without spaces (e.g. @kiran.upi or kiran@okaxis).');
       return;
     }
 
@@ -177,6 +177,7 @@ export const AddFriendSheet: React.FC<AddFriendSheetProps> = ({
               <input
                 id="friend-name"
                 type="text"
+                maxLength={40}
                 value={name}
                 onChange={(e) => {
                   setName(e.target.value);
@@ -197,6 +198,7 @@ export const AddFriendSheet: React.FC<AddFriendSheetProps> = ({
               <input
                 id="friend-handle"
                 type="text"
+                maxLength={40}
                 value={handle}
                 onChange={(e) => {
                   setHandle(e.target.value);

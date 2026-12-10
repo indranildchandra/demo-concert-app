@@ -16,6 +16,7 @@ interface ConcertDetailViewProps {
   tiers: PassTier[];
   selectedTierId: string;
   ticketCount: number;
+  squadCount: number;
   onBackToHome: () => void;
   onSelectTier: (tierId: string) => void;
   onChangeTicketCount: (count: number) => void;
@@ -27,6 +28,7 @@ export const ConcertDetailView: React.FC<ConcertDetailViewProps> = ({
   tiers,
   selectedTierId,
   ticketCount,
+  squadCount,
   onBackToHome,
   onSelectTier,
   onChangeTicketCount,
@@ -37,6 +39,7 @@ export const ConcertDetailView: React.FC<ConcertDetailViewProps> = ({
   const selectedTier =
     tiers.find((t) => t.id === selectedTierId) ?? tiers[0];
   const totalAmount = selectedTier.pricePerPass * ticketCount;
+  const approxPerFriend = Math.round(totalAmount / Math.max(1, squadCount));
 
   return (
     <div className="min-h-screen bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface flex flex-col">
@@ -219,8 +222,8 @@ export const ConcertDetailView: React.FC<ConcertDetailViewProps> = ({
                 <div className="font-mono text-[20px] font-semibold tabular-nums">
                   {formatINR(totalAmount)}
                 </div>
-                <div className="font-label text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  {ticketCount}x {selectedTier.name}
+                <div className="font-label text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                  {ticketCount}x {selectedTier.name} · ~{formatINR(approxPerFriend)} each ({squadCount}-way)
                 </div>
               </div>
 
@@ -242,8 +245,8 @@ export const ConcertDetailView: React.FC<ConcertDetailViewProps> = ({
           <span className="font-mono text-[18px] leading-[24px] font-semibold tabular-nums">
             {formatINR(totalAmount)}
           </span>
-          <span className="font-label text-[12px] leading-[16px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            {ticketCount}x {selectedTier.name}
+          <span className="font-label text-[12px] leading-[16px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+            ~{formatINR(approxPerFriend)} / friend
           </span>
         </div>
 
