@@ -28,7 +28,7 @@ All state is owned by `App.tsx` and passed down as props. Components do not keep
 - **Split:** `splitMode` (`equal | custom`), per-member `customAmount`
 - **Payment:** `selectedUpi`, `useCustomUpi`, `customUpiId`, `confirmedPaymentLabel`
 - **Hold:** `hasActiveHold`, `countdownSeconds` (15 minutes). A hold starts only when the user enters `#split`. The timer ticks once a second while a hold is active.
-- **Booking:** `hasBookedPass`. Set when payment is confirmed and passed to `SplitSquadView` so navigating back to `#split` displays the confirmed state instead of offering duplicate checkout. Changing the gig, tier, count, or squad resets it.
+- **Booking:** `hasBookedPass` and `bookedPass`. `hasBookedPass` is set when payment is confirmed and passed to `SplitSquadView`, so navigating back to `#split` shows the paid state instead of a second checkout. Changing the gig, tier, count, or squad resets it. `bookedPass` is a snapshot of the confirmed booking (gig, tier, pass count, members, shares, payment method, booking reference) that backs My Passes. Settling every share resets the Split Pay draft through `resetSplitDraftState` while `bookedPass` keeps the confirmed pass. Neither is persisted, so a reload clears the booking (see `docs/issues.md`).
 - **Theme:** `isDark`. Not persisted.
 
 Changing the selected gig goes through `resetEventBookingState`, which clears the hold, the booking, custom shares and paid flags so stale numbers never carry across gigs.

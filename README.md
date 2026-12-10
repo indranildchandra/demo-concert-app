@@ -18,13 +18,14 @@ Reference captures of the full booking flow at three device sizes. The full list
 - Tablet (820 x 1180): [demo/screenshots/tablet](demo/screenshots/tablet)
 - Desktop (1440 x 900): [demo/screenshots/desktop](demo/screenshots/desktop)
 
-**Mobile: discover, pick passes, split with squad, gate pass**
+**Mobile: discover, pick passes, split with squad, gate pass, all shares settled**
 
 <p>
   <img src="demo/screenshots/mobile/01-home-discovery.webp" width="200" alt="Home and gig discovery on mobile" />
   <img src="demo/screenshots/mobile/07-concert-detail-pass-selection.webp" width="200" alt="Concert detail and pass selection on mobile" />
   <img src="demo/screenshots/mobile/08-squad-split-equal.webp" width="200" alt="Squad split on mobile" />
   <img src="demo/screenshots/mobile/11-booked-qr-pass.webp" width="200" alt="Booked QR pass on mobile" />
+  <img src="demo/screenshots/mobile/14-qr-pass-all-settled.webp" width="200" alt="QR pass with all squad shares settled on mobile" />
 </p>
 
 **Tablet: home and squad split**
@@ -148,30 +149,30 @@ The application defaults to the **Gig Discovery Home** screen and connects four 
 
 ### Prerequisites
 
-- Node.js 18+ (or Bun)
+- [Bun](https://bun.sh) 1.4+ (CI uses Bun; `bun.lock` is the lockfile)
 
 ### Installation & Local Development
 
 ```bash
-# Install dependencies
-npm install
+# Install dependencies (CI runs the same command with --frozen-lockfile)
+bun install
 
 # Start the development server on http://localhost:3000
-npm run dev
+bun run dev
 ```
 
 ### Build, Type Check & Regression Tests
 
 ```bash
 # Type-check with TypeScript
-npm run lint
+bun run lint
 
 # Run the full unit and UI regression test suite
-npm test
+bun run test
 
 # Run type-check, regression tests, and production build together
-npm run check
+bun run check
 
 # Preview production build
-npm run preview
+bun run preview
 ```
