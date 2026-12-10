@@ -109,14 +109,15 @@ Names such as "Meera Varma" and "Rohan Menon" render as "Meera Var..." and "Roha
 
 ---
 
-## ISSUE-07: CI fails at `npm install` on main
+## ISSUE-07: CI fails at `npm install` on main (fixed)
 
-- **Severity:** Medium (CI is red on every push, so it catches nothing)
+- **Status:** Fixed in PR #1 by bumping `esbuild` to `^0.28.0` and refreshing `bun.lock`. Verified with a clean `npm install` and `npm run check` on Node 22.
+- **Severity:** Medium (CI was red on every push, so it caught nothing)
 - **Where:** `.github/workflows/ci.yml`, job `verify`
 
-**Actual:** `npm install` exits with `ERESOLVE could not resolve`. `package.json` pins `esbuild@^0.25.0` as a dev dependency, while `vite@8.4.2` (resolved from `^8.3.0`) declares the peer `esbuild@"^0.27.0 || ^0.28.0"`. `npm run check` never runs. It passes locally under Bun, which does not enforce peer ranges the same way.
+**Was:** `npm install` exited with `ERESOLVE could not resolve`. `package.json` pins `esbuild@^0.25.0` as a dev dependency, while `vite@8.4.2` (resolved from `^8.3.0`) declares the peer `esbuild@"^0.27.0 || ^0.28.0"`. `npm run check` never ran. Local installs passed under Bun, which does not enforce peer ranges the same way.
 
-**Fix options:** bump `esbuild` to `^0.28.0`, or remove it (nothing under `src/` uses it; it comes from the AI Studio server template). Committing a `package-lock.json` would also make CI installs reproducible. `npm install --legacy-peer-deps` in the workflow would only hide the problem.
+**Follow-up:** there is no `package-lock.json`, so CI resolves fresh versions on every run and a future upstream release can break it again. Committing a lockfile, or switching the workflow to `bun install --frozen-lockfile`, would pin CI to what was tested.
 
 ---
 
