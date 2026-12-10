@@ -526,7 +526,7 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
                   onClick={onGoToHome}
                   className="font-semibold text-light-secondary dark:text-dark-secondary hover:underline py-1 whitespace-nowrap"
                 >
-                  All Kochi Gigs
+                  All {event.city} Gigs
                 </button>
               </div>
 

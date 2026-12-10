@@ -8,6 +8,15 @@ export type AvatarTone = 'primary' | 'secondary' | 'tertiary' | 'variant';
 
 export type GigGenre = 'All' | 'Hip-Hop' | 'Indie & Folk' | 'Electronic';
 
+export interface CityInfo {
+  id: string;
+  name: string;
+  state: string;
+  tagline: string;
+  lat: number;
+  lng: number;
+}
+
 export interface SquadMember {
   id: string;
   name: string;
@@ -29,6 +38,7 @@ export interface PassTier {
 
 export interface ConcertEvent {
   id: string;
+  cityId: string;
   title: string;
   artist: string;
   cityPit: string;

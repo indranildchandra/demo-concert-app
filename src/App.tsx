@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  CITIES,
   CONCERT_CATALOG,
   INITIAL_SQUAD_MEMBERS,
   QUICK_CONTACTS,
@@ -21,8 +22,10 @@ import { SplitSquadView } from './components/SplitSquadView';
 import { ConcertDetailView } from './components/ConcertDetailView';
 import { BookedQrPassView } from './components/BookedQrPassView';
 import { AddFriendSheet } from './components/AddFriendSheet';
+import { CityPickerSheet } from './components/CityPickerSheet';
 
 const VALID_VIEWS: AppView[] = ['home', 'concert', 'split', 'pass'];
+const CITY_STORAGE_KEY = 'thalam_selected_city';
 
 function getViewFromHash(): AppView {
   if (typeof window === 'undefined') return 'home';
@@ -30,19 +33,46 @@ function getViewFromHash(): AppView {
   return VALID_VIEWS.includes(raw) ? raw : 'home';
 }
 
+function getInitialCityId(): string {
+  if (typeof window === 'undefined') return 'kochi';
+  try {
+    const saved = window.localStorage.getItem(CITY_STORAGE_KEY);
+    if (saved && (saved === 'all' || CITIES.some((c) => c.id === saved))) {
+      return saved;
+    }
+  } catch {
+    // Ignore storage access restrictions
+  }
+  return 'kochi';
+}
+
 export default function App() {
   const [view, setView] = useState<AppView>(() => getViewFromHash());
   const viewRef = useRef<AppView>(view);
   viewRef.current = view;
 
+  const [selectedCityId, setSelectedCityId] = useState<string>(() =>
+    getInitialCityId()
+  );
+  const [isCityPickerOpen, setIsCityPickerOpen] = useState<boolean>(false);
+
   const [splitBackTarget, setSplitBackTarget] = useState<'home' | 'concert'>('concert');
   const [passBackTarget, setPassBackTarget] = useState<'home' | 'split'>('split');
 
-  const [selectedEventId, setSelectedEventId] = useState<string>(
-    CONCERT_CATALOG[0].id
-  );
+  const [selectedEventId, setSelectedEventId] = useState<string>(() => {
+    const cityId = getInitialCityId();
+    if (cityId !== 'all') {
+      const cityMatch = CONCERT_CATALOG.find((e) => e.cityId === cityId);
+      if (cityMatch) return cityMatch.id;
+    }
+    return CONCERT_CATALOG[0].id;
+  });
+
+  const selectedEvent =
+    CONCERT_CATALOG.find((e) => e.id === selectedEventId) ?? CONCERT_CATALOG[0];
+
   const [selectedTierId, setSelectedTierId] = useState<string>(
-    CONCERT_CATALOG[0].tiers[0].id
+    selectedEvent.tiers[0].id
   );
   const [ticketCount, setTicketCount] = useState<number>(4);
   const [members, setMembers] = useState<SquadMember[]>(INITIAL_SQUAD_MEMBERS);
@@ -54,11 +84,13 @@ export default function App() {
   const [countdownSeconds, setCountdownSeconds] = useState<number>(7 * 60 + 45);
   const [isAddFriendOpen, setIsAddFriendOpen] = useState<boolean>(false);
   const [removedMember, setRemovedMember] = useState<SquadMember | null>(null);
+  const [hasActiveHold, setHasActiveHold] = useState<boolean>(
+    () => getViewFromHash() === 'split'
+  );
+  const hasActiveHoldRef = useRef<boolean>(hasActiveHold);
+  hasActiveHoldRef.current = hasActiveHold;
   const [hasBookedPass, setHasBookedPass] = useState<boolean>(false);
   const [isDark, setIsDark] = useState<boolean>(false);
-
-  const selectedEvent =
-    CONCERT_CATALOG.find((e) => e.id === selectedEventId) ?? CONCERT_CATALOG[0];
 
   const selectedTier =
     selectedEvent.tiers.find((t) => t.id === selectedTierId) ??
@@ -70,9 +102,20 @@ export default function App() {
     const current = viewRef.current;
     if (nextView === 'split' && (current === 'home' || current === 'concert')) {
       setSplitBackTarget(current);
+    } else if (nextView === 'split' && current === 'pass') {
+      setSplitBackTarget((prev) =>
+        prev === 'concert' ? 'concert' : 'home'
+      );
     }
     if (nextView === 'pass' && (current === 'home' || current === 'split')) {
       setPassBackTarget(current);
+    }
+    if (nextView === 'split') {
+      if (!hasActiveHoldRef.current) {
+        setCountdownSeconds(15 * 60);
+      }
+      hasActiveHoldRef.current = true;
+      setHasActiveHold(true);
     }
     if (current !== nextView && typeof window !== 'undefined') {
       window.history.pushState({ view: nextView }, '', `#${nextView}`);
@@ -97,6 +140,7 @@ export default function App() {
           ? stateView
           : getViewFromHash();
       setIsAddFriendOpen(false);
+      setIsCityPickerOpen(false);
       viewRef.current = resolved;
       setView(resolved);
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -116,13 +160,14 @@ export default function App() {
     }
   }, [isDark]);
 
-  // Live hold timer ticking every second
+  // Live hold timer ticking every second only while a squad hold is active
   useEffect(() => {
+    if (!hasActiveHold) return;
     const timer = window.setInterval(() => {
       setCountdownSeconds((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [hasActiveHold]);
 
   // Compute current share map for every member
   const shares = useMemo(() => {
@@ -147,9 +192,45 @@ export default function App() {
   const resetEventBookingState = (nextEventId: string, nextTierId: string) => {
     setSelectedEventId(nextEventId);
     setSelectedTierId(nextTierId);
+    hasActiveHoldRef.current = false;
+    setHasActiveHold(false);
     setHasBookedPass(false);
     setSplitMode('equal');
-    setMembers((prev) => prev.map((m) => ({ ...m, paid: false, customAmount: undefined })));
+    setRemovedMember(null);
+    setCountdownSeconds(15 * 60);
+    setMembers((prev) =>
+      prev.map((m) => ({ ...m, paid: false, customAmount: undefined }))
+    );
+  };
+
+  const handleDismissHold = () => {
+    hasActiveHoldRef.current = false;
+    setHasActiveHold(false);
+    if (selectedCityId !== 'all' && selectedEvent.cityId !== selectedCityId) {
+      const cityTop =
+        CONCERT_CATALOG.find((e) => e.cityId === selectedCityId && e.featured) ??
+        CONCERT_CATALOG.find((e) => e.cityId === selectedCityId);
+      if (cityTop) {
+        resetEventBookingState(cityTop.id, cityTop.tiers[0].id);
+      }
+    }
+  };
+
+  const handleSelectCity = (cityId: string) => {
+    setSelectedCityId(cityId);
+    try {
+      window.localStorage.setItem(CITY_STORAGE_KEY, cityId);
+    } catch {
+      // Ignore storage access restrictions
+    }
+    if (!hasActiveHold && !hasBookedPass && cityId !== 'all') {
+      const nextCityTop =
+        CONCERT_CATALOG.find((e) => e.cityId === cityId && e.featured) ??
+        CONCERT_CATALOG.find((e) => e.cityId === cityId);
+      if (nextCityTop && nextCityTop.id !== selectedEventId) {
+        resetEventBookingState(nextCityTop.id, nextCityTop.tiers[0].id);
+      }
+    }
   };
 
   const handleSelectEvent = (eventId: string) => {
@@ -233,7 +314,7 @@ export default function App() {
     );
   };
 
-  const bookingRef = `THLM-${selectedEvent.id
+  const bookingRef = `THLM-${selectedEvent.city
     .slice(0, 3)
     .toUpperCase()}-${ticketCount}X-${selectedTier.id.slice(0, 3).toUpperCase()}`;
 
@@ -246,18 +327,23 @@ export default function App() {
       {view === 'home' && (
         <HomeDiscoveryView
           events={CONCERT_CATALOG}
+          cities={CITIES}
+          selectedCityId={selectedCityId}
           activeEvent={selectedEvent}
           activeTier={selectedTier}
           ticketCount={ticketCount}
           squadCount={members.length}
           countdownSeconds={countdownSeconds}
+          hasActiveHold={hasActiveHold}
           hasBookedPass={hasBookedPass}
           isDark={isDark}
+          onOpenCityPicker={() => setIsCityPickerOpen(true)}
           onSelectEvent={handleSelectEvent}
           onQuickSplitEvent={handleQuickSplitEvent}
           onQuickResumeSplit={() =>
             navigateTo(hasBookedPass ? 'pass' : 'split')
           }
+          onDismissHold={handleDismissHold}
           onNavigate={navigateTo}
           onToggleTheme={() => setIsDark((prev) => !prev)}
         />
@@ -274,12 +360,24 @@ export default function App() {
           onSelectTier={(tierId) => {
             setSelectedTierId(tierId);
             setHasBookedPass(false);
-            setMembers((prev) => prev.map((m) => ({ ...m, paid: false })));
+            setSplitMode('equal');
+            setRemovedMember((prev) =>
+              prev ? { ...prev, paid: false, customAmount: undefined } : null
+            );
+            setMembers((prev) =>
+              prev.map((m) => ({ ...m, paid: false, customAmount: undefined }))
+            );
           }}
           onChangeTicketCount={(count) => {
             setTicketCount(count);
             setHasBookedPass(false);
-            setMembers((prev) => prev.map((m) => ({ ...m, paid: false })));
+            setSplitMode('equal');
+            setRemovedMember((prev) =>
+              prev ? { ...prev, paid: false, customAmount: undefined } : null
+            );
+            setMembers((prev) =>
+              prev.map((m) => ({ ...m, paid: false, customAmount: undefined }))
+            );
           }}
           onContinueToSplit={() => navigateTo('split')}
         />
@@ -332,6 +430,7 @@ export default function App() {
           selectedUpi={selectedUpi}
           bookingRef={bookingRef}
           countdownSeconds={countdownSeconds}
+          hasActiveHold={hasActiveHold}
           hasBookedPass={hasBookedPass}
           onToggleFriendPaid={handleToggleFriendPaid}
           onBack={() => navigateTo(passBackTarget)}
@@ -346,6 +445,15 @@ export default function App() {
         quickContacts={QUICK_CONTACTS}
         onClose={() => setIsAddFriendOpen(false)}
         onAddFriend={handleAddFriend}
+      />
+
+      <CityPickerSheet
+        isOpen={isCityPickerOpen}
+        cities={CITIES}
+        events={CONCERT_CATALOG}
+        selectedCityId={selectedCityId}
+        onSelectCity={handleSelectCity}
+        onClose={() => setIsCityPickerOpen(false)}
       />
     </>
   );

@@ -127,7 +127,7 @@ export const AddFriendSheet: React.FC<AddFriendSheetProps> = ({
 
         <div className="mb-5">
           <p className="font-label text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant mb-2.5">
-            Recent Kochi Squad
+            Recent Squad Contacts
           </p>
           <div className="grid grid-cols-2 gap-2">
             {quickContacts.map((contact) => {

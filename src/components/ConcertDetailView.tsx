@@ -60,7 +60,7 @@ export const ConcertDetailView: React.FC<ConcertDetailViewProps> = ({
           </span>
 
           <span className="font-mono text-[12px] font-medium px-2.5 py-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">
-            Kochi
+            {event.city}
           </span>
         </div>
       </header>
@@ -89,7 +89,7 @@ export const ConcertDetailView: React.FC<ConcertDetailViewProps> = ({
               <div className="absolute inset-0 bg-gradient-to-t from-[#1C1C19]/85 via-[#1C1C19]/25 to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
                 <p className="font-mono text-[12px] text-[#FFE5DE] mb-1">
-                  Live Tour · Kochi Edition
+                  Live Tour · {event.city} Edition
                 </p>
                 <h1 className="font-headline text-[26px] md:text-[32px] leading-[1.15] font-extrabold text-balance">
                   {event.title}

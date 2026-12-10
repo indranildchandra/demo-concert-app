@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Search,
   X,
@@ -11,9 +11,11 @@ import {
   Music2,
   MapPin,
   Calendar,
+  ChevronDown,
 } from 'lucide-react';
 import {
   AppView,
+  CityInfo,
   ConcertEvent,
   GigGenre,
   PassTier,
@@ -22,16 +24,21 @@ import { formatCountdown, formatINR } from '../data/bookingData';
 
 interface HomeDiscoveryViewProps {
   events: ConcertEvent[];
+  cities: CityInfo[];
+  selectedCityId: string;
   activeEvent: ConcertEvent;
   activeTier: PassTier;
   ticketCount: number;
   squadCount: number;
   countdownSeconds: number;
+  hasActiveHold: boolean;
   hasBookedPass: boolean;
   isDark: boolean;
+  onOpenCityPicker: () => void;
   onSelectEvent: (eventId: string) => void;
   onQuickSplitEvent: (eventId: string) => void;
   onQuickResumeSplit: () => void;
+  onDismissHold: () => void;
   onNavigate: (view: AppView) => void;
   onToggleTheme: () => void;
 }
@@ -45,16 +52,21 @@ const GENRES: { id: GigGenre; label: string }[] = [
 
 export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
   events,
+  cities,
+  selectedCityId,
   activeEvent,
   activeTier,
   ticketCount,
   squadCount,
   countdownSeconds,
+  hasActiveHold,
   hasBookedPass,
   isDark,
+  onOpenCityPicker,
   onSelectEvent,
   onQuickSplitEvent,
   onQuickResumeSplit,
+  onDismissHold,
   onNavigate,
   onToggleTheme,
 }) => {
@@ -62,11 +74,25 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
   const [selectedGenre, setSelectedGenre] = useState<GigGenre>('All');
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
-  const featuredEvent = events.find((e) => e.featured) ?? events[0];
+  useEffect(() => {
+    setSearchQuery('');
+    setSelectedGenre('All');
+  }, [selectedCityId]);
+
+  const selectedCity = cities.find((c) => c.id === selectedCityId);
+  const cityLabel = selectedCity ? selectedCity.name : 'All Cities';
+
+  const cityEvents = useMemo(() => {
+    if (selectedCityId === 'all') return events;
+    return events.filter((ev) => ev.cityId === selectedCityId);
+  }, [events, selectedCityId]);
+
+  const featuredEvent =
+    cityEvents.find((e) => e.featured) ?? cityEvents[0] ?? events[0];
 
   const filteredEvents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return events.filter((ev) => {
+    return cityEvents.filter((ev) => {
       const matchesGenre =
         selectedGenre === 'All' || ev.genre === selectedGenre;
       const matchesQuery =
@@ -74,13 +100,16 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
         ev.title.toLowerCase().includes(q) ||
         ev.artist.toLowerCase().includes(q) ||
         ev.venue.toLowerCase().includes(q) ||
+        ev.city.toLowerCase().includes(q) ||
         ev.genre.toLowerCase().includes(q);
       return matchesGenre && matchesQuery;
     });
-  }, [events, searchQuery, selectedGenre]);
+  }, [cityEvents, searchQuery, selectedGenre]);
 
   const showHero =
-    selectedGenre === 'All' && searchQuery.trim() === '' && Boolean(featuredEvent);
+    selectedGenre === 'All' &&
+    searchQuery.trim() === '' &&
+    Boolean(featuredEvent);
 
   const gridEvents = showHero
     ? filteredEvents.filter((ev) => ev.id !== featuredEvent.id)
@@ -95,20 +124,38 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
 
   return (
     <div className="min-h-screen bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface flex flex-col">
-      {/* Top Bar: 3-zone desktop contract, clean compact mobile header */}
+      {/* Top Bar: Wordmark + District-style City Selector, Desktop Nav, Action */}
       <header className="sticky top-0 z-20 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-sm border-b border-light-outline-variant dark:border-dark-outline-variant safe-pt">
-        <div className="max-w-6xl mx-auto px-4 md:px-6 h-14 md:h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single-element Brand Wordmark */}
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedGenre('All');
-              setSearchQuery('');
-            }}
-            className="font-headline text-[20px] font-extrabold tracking-tight text-light-on-surface dark:text-dark-on-surface whitespace-nowrap shrink-0"
-          >
-            THALAM
-          </button>
+        <div className="max-w-6xl mx-auto px-4 md:px-6 h-14 md:h-16 flex items-center justify-between gap-3 md:gap-8">
+          {/* Zone 1: Brand Wordmark + Tappable City Selector */}
+          <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedGenre('All');
+                setSearchQuery('');
+              }}
+              className="font-headline text-[20px] font-extrabold tracking-tight text-light-on-surface dark:text-dark-on-surface whitespace-nowrap shrink-0"
+            >
+              THALAM
+            </button>
+
+            <span
+              aria-hidden="true"
+              className="h-4 w-px bg-light-outline-variant dark:bg-dark-outline-variant shrink-0"
+            />
+
+            <button
+              type="button"
+              onClick={onOpenCityPicker}
+              aria-label={`Selected city ${cityLabel}. Tap to change city`}
+              className="min-h-[40px] px-2 py-1.5 rounded-[10px] hover:bg-light-surface-container dark:hover:bg-dark-surface-container inline-flex items-center gap-1 text-[13px] sm:text-[14px] font-semibold text-light-on-surface dark:text-dark-on-surface whitespace-nowrap min-w-0 transition-colors"
+            >
+              <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-light-primary dark:text-dark-primary shrink-0" />
+              <span className="truncate">{cityLabel}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" />
+            </button>
+          </div>
 
           {/* Zone 2: Desktop Navigation Links */}
           <nav
@@ -139,57 +186,79 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
             </button>
           </nav>
 
-          {/* Zone 3: Single Primary Action (Desktop) / Compact Location + Theme (Mobile) */}
+          {/* Zone 3: Desktop Primary Action / Mobile Theme Toggle */}
           <div className="flex items-center gap-2 shrink-0">
-            <span className="md:hidden font-mono text-[12px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              Kochi
-            </span>
             <button
               type="button"
               onClick={onToggleTheme}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="md:hidden w-10 h-10 inline-flex items-center justify-center rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface"
+              className="md:hidden w-10 h-10 inline-flex items-center justify-center rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface shrink-0"
             >
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
 
             <button
               type="button"
-              onClick={onQuickResumeSplit}
+              onClick={
+                hasBookedPass || hasActiveHold
+                  ? onQuickResumeSplit
+                  : () => onQuickSplitEvent(featuredEvent.id)
+              }
               className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border border-light-on-surface dark:border-dark-on-primary shadow-[0_2px_0_0_#1C1C19] font-label text-[13px] font-semibold whitespace-nowrap shrink-0 active:translate-y-[1px] active:shadow-none transition-all"
             >
-              <span>{hasBookedPass ? 'View Active Pass' : 'Resume Squad Split'}</span>
+              <span>
+                {hasBookedPass
+                  ? 'View Active Pass'
+                  : hasActiveHold
+                  ? 'Resume Squad Split'
+                  : 'Start Squad Split'}
+              </span>
             </button>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 md:px-6 pt-4 md:pt-8 pb-24 md:pb-14 flex flex-col gap-6 md:gap-8">
-        {/* Active Hold / Quick Resume Strip */}
-        <section
-          aria-label="Active squad booking"
-          className="bg-light-surface-container-low dark:bg-dark-surface-container-high rounded-[16px] border border-light-on-surface dark:border-dark-outline-variant p-3.5 md:px-5 flex items-center justify-between gap-3"
-        >
-          <div className="min-w-0">
-            <p className="font-mono text-[11px] font-semibold text-light-primary dark:text-dark-primary tabular-nums">
-              {hasBookedPass
-                ? 'Pass Confirmed · Squad Links Active'
-                : `Squad Hold Active · ${formatCountdown(countdownSeconds)} remaining`}
-            </p>
-            <p className="font-headline text-[15px] md:text-[16px] font-bold text-light-on-surface dark:text-dark-on-surface truncate mt-0.5">
-              {activeEvent.title} · {ticketCount}x {activeTier.name} ({squadCount} in squad)
-            </p>
-          </div>
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 md:px-6 pt-4 md:pt-7 pb-24 md:pb-14 flex flex-col gap-5 md:gap-7">
 
-          <button
-            type="button"
-            onClick={() => onNavigate(hasBookedPass ? 'pass' : 'split')}
-            className="min-h-[40px] px-3.5 py-2 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-on-surface dark:border-dark-primary font-label text-[12px] font-semibold text-light-on-surface dark:text-dark-on-surface whitespace-nowrap shrink-0 hover:bg-light-surface-variant dark:hover:bg-dark-surface-variant transition-colors"
+        {/* Active Hold / Quick Resume Strip — only shown once a hold or pass is active */}
+        {(hasActiveHold || hasBookedPass) && (
+          <section
+            aria-label="Active squad booking"
+            className="bg-light-surface-container-low dark:bg-dark-surface-container-high rounded-[16px] border border-light-on-surface dark:border-dark-outline-variant p-3.5 md:px-5 flex items-center justify-between gap-3"
           >
-            {hasBookedPass ? 'Open Pass' : 'Split Pay'}
-          </button>
-        </section>
+            <div className="min-w-0">
+              <p className="font-mono text-[11px] font-semibold text-light-primary dark:text-dark-primary tabular-nums">
+                {hasBookedPass
+                  ? 'Pass Confirmed · Squad Links Active'
+                  : `Squad Hold Active · ${formatCountdown(countdownSeconds)} remaining`}
+              </p>
+              <p className="font-headline text-[15px] md:text-[16px] font-bold text-light-on-surface dark:text-dark-on-surface truncate mt-0.5">
+                {activeEvent.title} · {ticketCount}x {activeTier.name} ({squadCount} in squad)
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => onNavigate(hasBookedPass ? 'pass' : 'split')}
+                className="min-h-[40px] px-3.5 py-2 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-on-surface dark:border-dark-primary font-label text-[12px] font-semibold text-light-on-surface dark:text-dark-on-surface whitespace-nowrap shrink-0 hover:bg-light-surface-variant dark:hover:bg-dark-surface-variant transition-colors"
+              >
+                {hasBookedPass ? 'Open Pass' : 'Split Pay'}
+              </button>
+              {!hasBookedPass && (
+                <button
+                  type="button"
+                  onClick={onDismissHold}
+                  aria-label="Release hold"
+                  className="w-9 h-9 inline-flex items-center justify-center rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </section>
+        )}
 
         {/* Search & Genre Filters Toolbar */}
         <section aria-label="Search and filter concerts" className="flex flex-col gap-3">
@@ -203,7 +272,7 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search Kochi gigs, artists, venues..."
+                placeholder={`Search gigs in ${cityLabel}...`}
                 aria-label="Search gigs"
                 className="w-full min-h-[44px] pl-10 pr-10 py-2.5 rounded-[12px] bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-[14px] text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline focus:outline-none focus:border-light-on-surface dark:focus:border-dark-primary"
               />
@@ -268,16 +337,15 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
           </div>
         </section>
 
-        {/* Featured Gig Hero (2-column split on desktop, crisp hero card on mobile) */}
+        {/* Featured Gig Hero for Selected City */}
         {showHero && (
           <section aria-labelledby="featured-gig-title">
             <div className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-[20px] border border-light-on-surface dark:border-dark-outline-variant overflow-hidden grid grid-cols-1 md:grid-cols-12 md:items-stretch">
-              {/* Hero Photo */}
               <div className="md:col-span-7 relative aspect-video md:aspect-auto md:min-h-[340px] bg-light-surface-container-high dark:bg-dark-surface-container overflow-hidden">
                 {!failedImages[featuredEvent.id] ? (
                   <img
                     src={featuredEvent.heroImage}
-                    alt={`${featuredEvent.artist} performing live at ${featuredEvent.cityPit}`}
+                    alt={`${featuredEvent.artist} performing live in ${featuredEvent.city}`}
                     referrerPolicy="no-referrer"
                     onError={() => markImageFailed(featuredEvent.id)}
                     className="w-full h-full object-cover"
@@ -293,11 +361,10 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
                 <div className="absolute inset-0 bg-gradient-to-t from-[#1C1C19]/75 via-transparent to-transparent md:hidden" />
               </div>
 
-              {/* Hero Copy & CTA */}
               <div className="md:col-span-5 p-5 md:p-7 flex flex-col justify-between gap-5">
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center gap-2 text-[12px] font-mono font-medium text-light-primary dark:text-dark-primary">
-                    <span>Featured Kochi Pit</span>
+                    <span>Featured in {featuredEvent.city}</span>
                     <span aria-hidden="true">·</span>
                     <span>{featuredEvent.genre}</span>
                   </div>
@@ -326,7 +393,7 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
                 <div className="flex flex-col gap-3 pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="font-label text-[13px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                      Squad Standing from
+                      Squad passes from
                     </span>
                     <span className="font-mono text-[20px] font-semibold text-light-primary dark:text-dark-primary tabular-nums">
                       {formatINR(getLowestPrice(featuredEvent))}
@@ -364,7 +431,13 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
               id="upcoming-gigs-heading"
               className="font-headline text-[22px] leading-[28px] font-bold text-light-on-surface dark:text-dark-on-surface"
             >
-              {showHero ? 'Upcoming in Kochi' : 'Matching Gigs'}
+              {showHero
+                ? selectedCityId === 'all'
+                  ? 'More Shows Across India'
+                  : `More in ${cityLabel}`
+                : selectedCityId === 'all'
+                ? 'Matching Gigs Across India'
+                : `Matching Gigs in ${cityLabel}`}
             </h2>
             <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
               {gridEvents.length} {gridEvents.length === 1 ? 'show' : 'shows'}
@@ -374,21 +447,31 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
           {gridEvents.length === 0 ? (
             <div className="rounded-[16px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-8 text-center flex flex-col items-center gap-3">
               <p className="font-headline text-[18px] font-bold">
-                No gigs match “{searchQuery || selectedGenre}”
+                No {selectedGenre !== 'All' ? `${selectedGenre} ` : ''}gigs match
+                {searchQuery ? ` “${searchQuery}”` : ''} in {cityLabel}
               </p>
               <p className="font-body text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-sm">
-                Try clearing your search or switching back to all Kochi shows.
+                Reset your filters or switch to another city to see more live shows.
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                  setSelectedGenre('All');
-                }}
-                className="min-h-[44px] px-5 py-2.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-[13px] font-semibold"
-              >
-                Show All Gigs
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSelectedGenre('All');
+                  }}
+                  className="min-h-[44px] px-5 py-2.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-[13px] font-semibold"
+                >
+                  Show All in {cityLabel}
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenCityPicker}
+                  className="min-h-[44px] px-5 py-2.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-[13px] font-semibold hover:border-light-on-surface"
+                >
+                  Switch City
+                </button>
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
@@ -406,7 +489,7 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
                       {!failedImages[ev.id] ? (
                         <img
                           src={ev.heroImage}
-                          alt={`${ev.artist} concert at ${ev.cityPit}`}
+                          alt={`${ev.artist} concert in ${ev.city}`}
                           referrerPolicy="no-referrer"
                           onError={() => markImageFailed(ev.id)}
                           className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
@@ -425,6 +508,8 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
                       <div className="flex flex-col gap-1">
                         <div className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
                           <span>{ev.dateLabel}</span>
+                          <span aria-hidden="true"> · </span>
+                          <span>{ev.city}</span>
                           <span aria-hidden="true"> · </span>
                           <span>{ev.genre}</span>
                         </div>

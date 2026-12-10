@@ -29,6 +29,7 @@ interface BookedQrPassViewProps {
   selectedUpi: UpiAppId;
   bookingRef: string;
   countdownSeconds: number;
+  hasActiveHold: boolean;
   hasBookedPass: boolean;
   onToggleFriendPaid: (id: string) => void;
   onBack: () => void;
@@ -83,6 +84,7 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
   paidMethodLabel,
   bookingRef,
   countdownSeconds,
+  hasActiveHold,
   hasBookedPass,
   onToggleFriendPaid,
   onBack,
@@ -168,7 +170,7 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
             </span>
 
             <span className="font-mono text-[12px] font-medium px-2.5 py-1 rounded-full bg-light-surface-variant dark:bg-dark-surface-variant text-light-primary dark:text-dark-primary tabular-nums shrink-0">
-              {formatCountdown(countdownSeconds)}
+              {hasActiveHold ? formatCountdown(countdownSeconds) : 'No Active Hold'}
             </span>
           </div>
         </header>
@@ -181,33 +183,53 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
 
             <div className="flex flex-col gap-1.5">
               <h1 className="font-headline text-[22px] font-bold">
-                Your QR Pass Is Waiting
+                {hasActiveHold ? 'Your QR Pass Is Waiting' : 'No Squad Passes Yet'}
               </h1>
               <p className="font-body text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-md">
-                You have an active squad hold for{' '}
-                <strong className="font-semibold text-light-on-surface dark:text-dark-on-surface">
-                  {event.title}
-                </strong>{' '}
-                ({ticketCount}x {selectedTier.name}). Pay your share via UPI to unlock your gate pass and send WhatsApp links to your squad.
+                {hasActiveHold ? (
+                  <>
+                    You have an active squad hold for{' '}
+                    <strong className="font-semibold text-light-on-surface dark:text-dark-on-surface">
+                      {event.title}
+                    </strong>{' '}
+                    ({ticketCount}x {selectedTier.name}). Pay your share via UPI to unlock your gate pass and send WhatsApp links to your squad.
+                  </>
+                ) : (
+                  <>
+                    Pick a concert in {event.city} or switch cities, choose passes for your squad, and split via UPI to unlock your shared QR gate pass.
+                  </>
+                )}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2 w-full">
-              <button
-                type="button"
-                onClick={onBackToSplit}
-                className="min-h-[48px] px-6 py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border border-light-on-surface dark:border-dark-on-primary shadow-[0_2px_0_0_#1C1C19] font-label text-[14px] font-semibold tabular-nums whitespace-nowrap active:translate-y-[1px] active:shadow-none transition-all"
-              >
-                Pay {formatINR(selfShare)} &amp; Unlock Pass
-              </button>
+              {hasActiveHold ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={onBackToSplit}
+                    className="min-h-[48px] px-6 py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border border-light-on-surface dark:border-dark-on-primary shadow-[0_2px_0_0_#1C1C19] font-label text-[14px] font-semibold tabular-nums whitespace-nowrap active:translate-y-[1px] active:shadow-none transition-all"
+                  >
+                    Pay {formatINR(selfShare)} &amp; Unlock Pass
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => onNavigate('home')}
-                className="min-h-[48px] px-5 py-3 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-[14px] font-semibold whitespace-nowrap hover:border-light-on-surface transition-colors"
-              >
-                Browse Gigs
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('home')}
+                    className="min-h-[48px] px-5 py-3 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-[14px] font-semibold whitespace-nowrap hover:border-light-on-surface transition-colors"
+                  >
+                    Browse Gigs
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('home')}
+                  className="min-h-[48px] px-6 py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border border-light-on-surface dark:border-dark-on-primary shadow-[0_2px_0_0_#1C1C19] font-label text-[14px] font-semibold whitespace-nowrap active:translate-y-[1px] active:shadow-none transition-all"
+                >
+                  Discover Gigs in {event.city}
+                </button>
+              )}
             </div>
           </div>
         </main>
@@ -300,7 +322,7 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
                   {!artFailed ? (
                     <img
                       src={event.passArtwork}
-                      alt="THALAM Kochi Pass Artwork"
+                      alt={`THALAM ${event.city} Pass Artwork`}
                       referrerPolicy="no-referrer"
                       onError={() => setArtFailed(true)}
                       className="w-full h-full object-cover"
