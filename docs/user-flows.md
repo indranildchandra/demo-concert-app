@@ -1,0 +1,44 @@
+# User Flows
+
+Each flow below lists the screens in order and the reference screenshot for each step. Every screenshot exists in three sizes under `demo/screenshots/mobile/`, `demo/screenshots/tablet/` and `demo/screenshots/desktop/` with the same file name. Mobile paths are shown here.
+
+## 1. Discover a gig in your city
+
+1. **Home, Kochi by default.** Featured gig, "More in Kochi" grid, search, genre tabs. Mobile has a bottom tab bar (Discover, Split Pay, My Passes). Desktop and tablet have a top bar.
+   `demo/screenshots/mobile/01-home-discovery.webp`
+2. **Pick a city.** Tap the city name in the header. Search cities, use GPS ("Use my current location"), pick "All Non-Metro Cities", or tap one of the six circuit cities. The choice is remembered across visits.
+   `demo/screenshots/mobile/02-city-picker.webp`
+3. **City switched.** The catalog, featured gig and search placeholder follow the city (Jaipur shown).
+   `demo/screenshots/mobile/03-home-city-jaipur.webp`
+4. **Filter by genre.** All Gigs, Hip-Hop, Indie & Folk, Electronic. Search matches artist, venue and genre. A query with no results shows recovery actions (Show All, Switch City).
+   `demo/screenshots/mobile/04-home-genre-filter.webp`
+5. **Dark mode.** Toggle in the header.
+   `demo/screenshots/mobile/05-home-dark-mode.webp`
+
+## 2. Book passes for a squad and split the cost
+
+1. **Concert detail.** Tap "Pick Passes" on the featured gig or "Select Passes" on a grid card. Choose a tier and a pass count (1 to 8). The footer shows the total and an approximate share per friend.
+   `demo/screenshots/mobile/07-concert-detail-pass-selection.webp`
+2. **Split with Squad.** "Continue to Squad Split" starts a 15-minute hold. The squad starts with you and three friends. Equal split is the default.
+   `demo/screenshots/mobile/08-squad-split-equal.webp`
+3. **Add a friend.** "Add friend" opens a sheet with recent contacts or a name plus UPI handle form. Remove a member with the X button. An Undo banner appears.
+   `demo/screenshots/mobile/09-add-friend-sheet.webp`
+4. **Custom amounts.** Switch to "Custom amounts" to type each share. The header shows "Balanced" or how much is left. Payment is blocked until the shares add up to the total.
+   `demo/screenshots/mobile/10-squad-split-custom.webp`
+5. **Pay.** Choose GPay, PhonePe, Paytm or a custom UPI ID, then "Pay ₹X & Send Links".
+
+## 3. Gate pass and settlement
+
+1. **Booked QR pass.** A QR code, booking reference and pass artwork. "Squad Split Status" shows who has paid, with Copy Link, WhatsApp (native share sheet) and Mark Paid for each pending friend.
+   `demo/screenshots/mobile/11-booked-qr-pass.webp`
+   Full page: `demo/screenshots/mobile/12-booked-qr-pass-full.webp`
+2. **My Passes before booking.** With no hold and no pass, My Passes shows an empty state that links back to discovery. With an active hold it offers "Pay ₹X & Unlock Pass".
+   `demo/screenshots/mobile/06-my-passes-before-booking.webp`
+
+## Hold rules
+
+- A hold starts only when the user enters the split screen, never from browsing.
+- When the timer reaches zero, the header shows "Re-hold" and payment is blocked until the user re-holds.
+- Changing the gig, tier, pass count or squad clears custom shares and any confirmed booking.
+
+Known problems in these flows are tracked in `docs/issues.md`.

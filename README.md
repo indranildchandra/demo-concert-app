@@ -10,6 +10,51 @@
 
 ---
 
+## Screenshots
+
+Reference captures of the full booking flow at three device sizes. The full list of screens is in [demo/screenshots/README.md](demo/screenshots/README.md).
+
+- Mobile (390 x 844): [demo/screenshots/mobile](demo/screenshots/mobile)
+- Tablet (820 x 1180): [demo/screenshots/tablet](demo/screenshots/tablet)
+- Desktop (1440 x 900): [demo/screenshots/desktop](demo/screenshots/desktop)
+
+**Mobile: discover, pick passes, split with squad, gate pass**
+
+<p>
+  <img src="demo/screenshots/mobile/01-home-discovery.webp" width="200" alt="Home and gig discovery on mobile" />
+  <img src="demo/screenshots/mobile/07-concert-detail-pass-selection.webp" width="200" alt="Concert detail and pass selection on mobile" />
+  <img src="demo/screenshots/mobile/08-squad-split-equal.webp" width="200" alt="Squad split on mobile" />
+  <img src="demo/screenshots/mobile/11-booked-qr-pass.webp" width="200" alt="Booked QR pass on mobile" />
+</p>
+
+**Tablet: home and squad split**
+
+<p>
+  <img src="demo/screenshots/tablet/01-home-discovery.webp" width="400" alt="Home on tablet" />
+  <img src="demo/screenshots/tablet/08-squad-split-equal.webp" width="400" alt="Squad split on tablet" />
+</p>
+
+**Desktop: home and QR pass with settlement status**
+
+<p>
+  <img src="demo/screenshots/desktop/01-home-discovery.webp" width="820" alt="Home on desktop" />
+</p>
+<p>
+  <img src="demo/screenshots/desktop/11-booked-qr-pass.webp" width="820" alt="Booked QR pass on desktop" />
+</p>
+
+Regenerate them with `scripts/capture_screenshots.py` (see [docs/testing.md](docs/testing.md)).
+
+## Documentation
+
+- [AGENTS.md](AGENTS.md): working rules for coding agents in this repo
+- [docs/architecture.md](docs/architecture.md): screens, hash routing, state model, money rules
+- [docs/user-flows.md](docs/user-flows.md): every flow, step by step, with its screenshot
+- [docs/testing.md](docs/testing.md): unit tests, CI and the screenshot run
+- [docs/issues.md](docs/issues.md): known issues found during screenshot capture
+
+---
+
 ## Implemented Screens & User Flow
 
 The application defaults to the **Gig Discovery Home** screen and connects all four screens in a cohesive booking flow:
@@ -63,9 +108,14 @@ The application defaults to the **Gig Discovery Home** screen and connects all f
 ## Project Structure
 
 ```text
+├── .github/workflows/ci.yml             # Type-check, tests and build on push / PR
+├── demo/screenshots/                    # Reference screenshots: mobile/, tablet/, desktop/
 ├── design/
 │   ├── Squad_Booking___Split-Pay.html   # Original Stitch design export
+│   ├── bharat_beat_concert_app_design_mocks.zip  # Stitch export: 5 screens + design system
 │   └── prompt.txt                       # Design implementation prompt
+├── docs/                                # Architecture, user flows, testing, known issues
+├── scripts/capture_screenshots.py       # Playwright screenshot run (visual smoke test)
 ├── src/
 │   ├── assets/images/                   # Concert photography & pass artwork
 │   ├── components/
@@ -77,10 +127,12 @@ The application defaults to the **Gig Discovery Home** screen and connects all f
 │   │   └── SplitSquadView.tsx           # Squad split calculator & UPI checkout screen
 │   ├── data/
 │   │   └── bookingData.ts               # Multi-city concert catalog, pass tiers & split helpers
+│   ├── test/                            # Vitest unit and regression suites
 │   ├── App.tsx                          # Multi-screen state & navigation root
 │   ├── index.css                        # Stitch Tailwind v4 theme tokens & mobile base CSS
 │   ├── main.tsx                         # React entry point
 │   └── types.ts                         # TypeScript domain interfaces
+├── AGENTS.md                            # Instructions for coding agents
 ├── index.html                           # Fonts, mobile viewport & meta tags
 ├── metadata.json                        # App metadata
 ├── package.json
