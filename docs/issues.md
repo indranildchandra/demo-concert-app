@@ -109,6 +109,17 @@ Names such as "Meera Varma" and "Rohan Menon" render as "Meera Var..." and "Roha
 
 ---
 
+## ISSUE-07: CI fails at `npm install` on main
+
+- **Severity:** Medium (CI is red on every push, so it catches nothing)
+- **Where:** `.github/workflows/ci.yml`, job `verify`
+
+**Actual:** `npm install` exits with `ERESOLVE could not resolve`. `package.json` pins `esbuild@^0.25.0` as a dev dependency, while `vite@8.4.2` (resolved from `^8.3.0`) declares the peer `esbuild@"^0.27.0 || ^0.28.0"`. `npm run check` never runs. It passes locally under Bun, which does not enforce peer ranges the same way.
+
+**Fix options:** bump `esbuild` to `^0.28.0`, or remove it (nothing under `src/` uses it; it comes from the AI Studio server template). Committing a `package-lock.json` would also make CI installs reproducible. `npm install --legacy-peer-deps` in the workflow would only hide the problem.
+
+---
+
 ## Housekeeping (not user-facing)
 
 - `package.json` lists `@google/genai`, `express`, `dotenv` and `motion`, but nothing under `src/` imports them. `metadata.json` declares `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API`, but the app makes no Gemini calls. These come from the AI Studio template. Remove them, or keep them if Gemini features are planned.
