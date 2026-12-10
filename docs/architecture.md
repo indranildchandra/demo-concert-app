@@ -27,8 +27,8 @@ All state is owned by `App.tsx` and passed down as props. Components do not keep
 - **Squad:** `members` (seeded from `INITIAL_SQUAD_MEMBERS`), `removedMember` for Undo
 - **Split:** `splitMode` (`equal | custom`), per-member `customAmount`
 - **Payment:** `selectedUpi`, `useCustomUpi`, `customUpiId`, `confirmedPaymentLabel`
-- **Hold:** `hasActiveHold`, `countdownSeconds`. A hold starts only when the user enters `#split`. The timer ticks once a second while a hold is active.
-- **Booking:** `hasBookedPass`. Set when payment is confirmed. Changing the gig, tier, count, squad or split resets it.
+- **Hold:** `hasActiveHold`, `countdownSeconds` (15 minutes). A hold starts only when the user enters `#split`. The timer ticks once a second while a hold is active.
+- **Booking:** `hasBookedPass`. Set when payment is confirmed and passed to `SplitSquadView` so navigating back to `#split` displays the confirmed state instead of offering duplicate checkout. Changing the gig, tier, count, or squad resets it.
 - **Theme:** `isDark`. Not persisted.
 
 Changing the selected gig goes through `resetEventBookingState`, which clears the hold, the booking, custom shares and paid flags so stale numbers never carry across gigs.

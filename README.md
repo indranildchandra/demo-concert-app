@@ -1,6 +1,6 @@
-# THALAM — Squad Booking & Split-Pay
+# THALAM: Squad Booking & Split-Pay
 
-**THALAM** is a concert booking app for Gen Z and Gen Alpha music fans in the non-metro cities of India—built so squads can discover local gigs, lock group passes together, split costs seamlessly over UPI, and breeze through venue gates with shared QR passes.
+**THALAM** is a concert booking app for Gen Z and Gen Alpha music fans in the non-metro cities of India. Squads can discover local gigs, lock group passes together, split costs over UPI, and enter venue gates with shared QR passes.
 
 ## Project References
 
@@ -49,38 +49,40 @@ Regenerate them with `scripts/capture_screenshots.py` (see [docs/testing.md](doc
 
 - [AGENTS.md](AGENTS.md): working rules for coding agents in this repo
 - [docs/architecture.md](docs/architecture.md): screens, hash routing, state model, money rules
-- [docs/user-flows.md](docs/user-flows.md): every flow, step by step, with its screenshot
+- [docs/user-workflows.md](docs/user-workflows.md): end-to-end user workflows, state transitions and edge cases
+- [docs/user-flows.md](docs/user-flows.md): step-by-step screens and reference screenshots
 - [docs/testing.md](docs/testing.md): unit tests, CI and the screenshot run
-- [docs/issues.md](docs/issues.md): known issues found during screenshot capture
+- [docs/issues.md](docs/issues.md): known issues and resolved fixes
 
 ---
 
 ## Implemented Screens & User Flow
 
-The application defaults to the **Gig Discovery Home** screen and connects all four screens in a cohesive booking flow:
+The application defaults to the **Gig Discovery Home** screen and connects four screens in one booking flow:
 
 1. **Gig Discovery Home (`src/components/HomeDiscoveryView.tsx` & `src/components/CityPickerSheet.tsx`)** *(Default Screen)*
-   - **District-Style City Grounding:** Tappable city selector directly in the top header bar allowing users to switch between 6 non-metro Indian circuits (**Kochi**, **Jaipur**, **Indore**, **Coimbatore**, **Chandigarh**, **Mysuru**), browse **All Non-Metro Cities**, search cities, or auto-detect the nearest city via browser GPS.
-   - City-filtered concert catalog featuring per-city headliners (such as **Hanumankind · Kochi Pit**, **Seedhe Maut · Pink City Pit**, **Ritviz · Malwa Bass Night**, **Agam · Kovai Mill Courtyard**, **Prabh Deep · Sector 17 Plaza**, and **The Raghu Dixit Project · Courtyard**) alongside local indie, hip-hop, and electronic gigs.
+   - **District-Style City Grounding:** Tappable city selector directly in the top header bar so users can switch between 6 non-metro Indian circuits (**Kochi**, **Jaipur**, **Indore**, **Coimbatore**, **Chandigarh**, **Mysuru**), browse **All Non-Metro Cities**, search cities, or detect the nearest city via browser GPS.
+   - City-filtered concert catalog featuring per-city headliners (**Hanumankind · Kochi Pit**, **Seedhe Maut · Pink City Pit**, **Ritviz · Malwa Bass Night**, **Agam · Kovai Mill Courtyard**, **Prabh Deep · Sector 17 Plaza**, and **The Raghu Dixit Project · Courtyard**) alongside local indie, hip-hop, and electronic gigs.
    - Live keyword search (artist, venue, genre) and interactive genre filter tabs (`All Gigs`, `Hip-Hop`, `Indie & Folk`, `Electronic`).
-   - Active squad hold banner displaying the current hold timer and pass summary for one-tap resumption.
-   - Responsive navigation: native-style bottom tab bar on mobile (`Discover`, `Split Pay`, `My Passes`) and a clean 3-zone top bar on desktop.
+   - Active squad hold banner shown once a hold starts, displaying the countdown timer and pass summary for one-tap resumption.
+   - Responsive navigation: bottom tab bar on mobile (`Discover`, `Split Pay`, `My Passes`) and a 3-zone top bar on desktop.
 
 2. **Concert Detail & Pass Selection (`src/components/ConcertDetailView.tsx`)**
-   - Displays concert photography, venue details, gate/show timings, and gig-specific pass tiers (e.g., *Squad Standing*, *Frontline Pit*, *Harbour Deck VIP*).
-   - Interactive ticket quantity stepper (`1`–`8` passes) with live total calculation in `₹` (`en-IN` tabular numerals).
+   - Displays concert photography, venue details, gate/show timings, and gig-specific pass tiers (for example, *Squad Standing*, *Frontline Pit*, *Harbour Deck VIP*).
+   - Ticket quantity stepper (`1` to `8` passes) with live total calculation in `₹` (`en-IN` tabular numerals).
 
 3. **Squad Booking & Split-Pay (`src/components/SplitSquadView.tsx` & `src/components/AddFriendSheet.tsx`)**
-   - Faithfully reproduces the Stitch **Split with Squad** interface, tokens, borders, and tactile shadows while expanding cleanly into a two-column workspace on desktop.
-   - **Live Hold Timer:** Real-time countdown (`07:45` ticking down, with one-tap re-hold if expired).
-   - **Squad Management:** Add friends via a mobile bottom sheet / desktop modal (with quick squad contacts or custom name + UPI handle) and remove members with an inline **Undo** banner.
-   - **Equal & Custom Split Modes:** Automatic equal division with exact rupee remainder handling, or per-member custom amount editing with live balance validation.
-   - **UPI App Picker:** Choose between `GPay`, `PhonePe`, `Paytm`, or enter a custom UPI ID (`name@bank`).
+   - Implements the **Split with Squad** interface, theme tokens, borders, and shadows from `design/`, expanding into a two-column layout on desktop.
+   - **Live Hold Timer:** Real-time countdown (`15:00` ticking down, with one-tap re-hold if expired).
+   - **Squad Size Check:** Inline warning notice when pass count and squad member count differ, with shortcuts to add a friend or adjust passes.
+   - **Squad Management:** Add friends via a mobile bottom sheet or desktop modal (quick squad contacts or custom name + UPI handle) and remove members with an inline **Undo** banner.
+   - **Equal & Custom Split Modes:** Equal division with exact rupee remainder handling, or per-member custom amount editing with live balance validation.
+   - **UPI App Picker:** Choose between `GPay`, `PhonePe`, `Paytm`, or enter a custom UPI ID (`name@bank`). Pressing back after confirming payment displays the confirmed paid state instead of allowing duplicate checkout.
 
 4. **Booked QR Pass & Squad Settlement Tracker (`src/components/BookedQrPassView.tsx`)**
-   - Generates a deterministic scannable SVG QR code paired with custom risograph pass artwork and booking reference ID.
+   - Generates a deterministic scannable SVG QR code paired with pass artwork and a booking reference ID.
    - Live progress bar and per-member settlement list showing who has paid vs. pending UPI links.
-   - Native share sheet (`navigator.share` on iOS/Android) and clipboard copy fallback for sending WhatsApp UPI split links, plus a toggle to simulate friend payments.
+   - Native share sheet (`navigator.share` on iOS/Android) and clipboard copy fallback for sending WhatsApp UPI split links, plus a toggle to mark friend shares paid or pending.
    - Includes a dedicated **My Passes** empty/pending state when visited before completing payment.
 
 ---

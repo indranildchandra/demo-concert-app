@@ -312,6 +312,28 @@ describe('THALAM end-to-end state & navigation regression suite', () => {
     expect(
       screen.getByText(/Active Gate Pass · Ready to Scan/i)
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Edit Squad/i })
+    ).not.toBeInTheDocument();
+
+    // Once booking finishes (4/4 Paid), Split Pay resets cleanly for a new booking
+    await user.click(screen.getAllByRole('button', { name: 'Split Pay' })[0]);
+    expect(screen.getByText('15:00')).toBeInTheDocument();
+    expect(screen.getByText('Your Squad (4)')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add friend' })).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0]
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText('Enter custom UPI ID')
+    ).not.toBeInTheDocument();
+
+    // Meanwhile My Passes still keeps the confirmed QR pass intact
+    await user.click(screen.getByRole('button', { name: /All Kochi Gigs/i }));
+    await user.click(screen.getAllByRole('button', { name: 'My Passes' })[0]);
+    expect(screen.getByText('Squad Passes Confirmed')).toBeInTheDocument();
+    expect(screen.getByText('4/4 Paid')).toBeInTheDocument();
+    expect(screen.getByText('THLM-KOC-4X-SQU')).toBeInTheDocument();
   });
 
   it('syncs browser popstate history and theme toggle cleanly', async () => {
@@ -334,5 +356,13 @@ describe('THALAM end-to-end state & navigation regression suite', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText(/Choose Pass Tier/i)).toBeInTheDocument();
+
+    // Theme toggle is only on Home, never on Split with Squad
+    await user.click(
+      screen.getAllByRole('button', { name: /Continue to Squad Split/i })[0]
+    );
+    expect(
+      screen.queryByRole('button', { name: /Switch to (light|dark)/i })
+    ).not.toBeInTheDocument();
   });
 });

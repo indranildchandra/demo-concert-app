@@ -65,7 +65,7 @@ export const ConcertDetailView: React.FC<ConcertDetailViewProps> = ({
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 md:px-6 pt-4 md:pt-8 pb-32 md:pb-12">
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 md:px-6 pt-4 md:pt-8 pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))] md:pb-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start">
           {/* Concert Hero Visual + Venue Details */}
           <div className="md:col-span-6 flex flex-col gap-4">
@@ -91,7 +91,7 @@ export const ConcertDetailView: React.FC<ConcertDetailViewProps> = ({
                 <p className="font-mono text-[12px] text-[#FFE5DE] mb-1">
                   Live Tour · {event.city} Edition
                 </p>
-                <h1 className="font-headline text-[26px] md:text-[32px] leading-[1.15] font-extrabold text-balance">
+                <h1 className="font-headline text-[22px] sm:text-[26px] md:text-[24px] lg:text-[30px] leading-[1.15] font-extrabold text-balance">
                   {event.title}
                 </h1>
               </div>
@@ -241,11 +241,11 @@ export const ConcertDetailView: React.FC<ConcertDetailViewProps> = ({
 
       {/* Mobile Sticky Bottom CTA */}
       <footer className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-t border-light-on-surface dark:border-dark-outline-variant px-4 py-3 safe-pb flex items-center justify-between gap-3">
-        <div className="flex flex-col">
-          <span className="font-mono text-[18px] leading-[24px] font-semibold tabular-nums">
+        <div className="flex flex-col min-w-0">
+          <span className="font-mono text-[18px] leading-[24px] font-semibold tabular-nums truncate">
             {formatINR(totalAmount)}
           </span>
-          <span className="font-label text-[12px] leading-[16px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+          <span className="font-label text-[12px] leading-[16px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums truncate">
             ~{formatINR(approxPerFriend)} / friend
           </span>
         </div>
@@ -253,7 +253,7 @@ export const ConcertDetailView: React.FC<ConcertDetailViewProps> = ({
         <button
           type="button"
           onClick={onContinueToSplit}
-          className="min-h-[48px] px-6 py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border border-light-on-surface dark:border-dark-on-primary shadow-[0_2px_0_0_#1C1C19] font-label text-[14px] font-semibold whitespace-nowrap active:translate-y-[1px] active:shadow-none transition-all"
+          className="min-h-[48px] px-6 py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border border-light-on-surface dark:border-dark-on-primary shadow-[0_2px_0_0_#1C1C19] font-label text-[14px] font-semibold whitespace-nowrap shrink-0 active:translate-y-[1px] active:shadow-none transition-all"
         >
           Continue to Squad Split
         </button>

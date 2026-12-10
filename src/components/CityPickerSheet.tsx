@@ -42,13 +42,25 @@ export const CityPickerSheet: React.FC<CityPickerSheetProps> = ({
       return;
     }
 
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyOverscroll = document.body.style.overscrollBehavior;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    document.body.style.overscrollBehavior = 'none';
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.overscrollBehavior = prevBodyOverscroll;
+    };
   }, [isOpen, onClose]);
 
   const filteredCities = useMemo(() => {
@@ -101,7 +113,7 @@ export const CityPickerSheet: React.FC<CityPickerSheetProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-[#1C1C19]/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 overscroll-none touch-none flex items-end md:items-center justify-center bg-[#1C1C19]/50 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="city-picker-title"
@@ -194,7 +206,7 @@ export const CityPickerSheet: React.FC<CityPickerSheetProps> = ({
         )}
 
         {/* Scrollable Cities Grid */}
-        <div className="overflow-y-auto flex-1 pr-0.5 flex flex-col gap-3">
+        <div className="overflow-y-auto overscroll-contain touch-pan-y flex-1 min-h-0 pr-0.5 flex flex-col gap-3">
           {/* All Cities Option */}
           {!query.trim() && (
             <button

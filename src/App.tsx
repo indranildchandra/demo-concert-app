@@ -17,6 +17,18 @@ import {
   SquadMember,
   UpiAppId,
 } from './types';
+
+interface BookedPassState {
+  eventId: string;
+  tierId: string;
+  ticketCount: number;
+  members: SquadMember[];
+  shares: Record<string, number>;
+  splitMode: SplitMode;
+  selectedUpi: UpiAppId;
+  paidMethodLabel: string;
+  bookingRef: string;
+}
 import { HomeDiscoveryView } from './components/HomeDiscoveryView';
 import { SplitSquadView } from './components/SplitSquadView';
 import { ConcertDetailView } from './components/ConcertDetailView';
@@ -81,7 +93,7 @@ export default function App() {
   const [useCustomUpi, setUseCustomUpi] = useState<boolean>(false);
   const [customUpiId, setCustomUpiId] = useState<string>('');
   const [confirmedPaymentLabel, setConfirmedPaymentLabel] = useState<string>('GPay');
-  const [countdownSeconds, setCountdownSeconds] = useState<number>(7 * 60 + 45);
+  const [countdownSeconds, setCountdownSeconds] = useState<number>(15 * 60);
   const [isAddFriendOpen, setIsAddFriendOpen] = useState<boolean>(false);
   const [removedMember, setRemovedMember] = useState<SquadMember | null>(null);
   const [hasActiveHold, setHasActiveHold] = useState<boolean>(
@@ -90,6 +102,7 @@ export default function App() {
   const hasActiveHoldRef = useRef<boolean>(hasActiveHold);
   hasActiveHoldRef.current = hasActiveHold;
   const [hasBookedPass, setHasBookedPass] = useState<boolean>(false);
+  const [bookedPass, setBookedPass] = useState<BookedPassState | null>(null);
   const [isDark, setIsDark] = useState<boolean>(false);
 
   const selectedTier =
@@ -141,6 +154,11 @@ export default function App() {
           : getViewFromHash();
       setIsAddFriendOpen(false);
       setIsCityPickerOpen(false);
+      if (resolved === 'split' && !hasActiveHoldRef.current) {
+        setCountdownSeconds(15 * 60);
+        hasActiveHoldRef.current = true;
+        setHasActiveHold(true);
+      }
       viewRef.current = resolved;
       setView(resolved);
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -160,14 +178,20 @@ export default function App() {
     }
   }, [isDark]);
 
-  // Live hold timer ticking every second only while a squad hold is active
+  const isBookedPassAllPaid = Boolean(
+    bookedPass && bookedPass.members.every((m) => m.isSelf || m.paid)
+  );
+
+  // Live hold timer ticking while a squad hold is active or booked pass still awaits friend shares
   useEffect(() => {
-    if (!hasActiveHold) return;
+    const needsCountdown =
+      hasActiveHold || (bookedPass !== null && !isBookedPassAllPaid);
+    if (!needsCountdown) return;
     const timer = window.setInterval(() => {
       setCountdownSeconds((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [hasActiveHold]);
+  }, [hasActiveHold, bookedPass, isBookedPassAllPaid]);
 
   // Compute current share map for every member
   const shares = useMemo(() => {
@@ -189,18 +213,39 @@ export default function App() {
     return map;
   }, [members, splitMode, totalAmount]);
 
-  const resetEventBookingState = (nextEventId: string, nextTierId: string) => {
-    setSelectedEventId(nextEventId);
-    setSelectedTierId(nextTierId);
+  const resetSplitDraftState = (nextEventId?: string, nextTierId?: string) => {
+    if (nextEventId) {
+      setSelectedEventId(nextEventId);
+    }
+    if (nextTierId) {
+      setSelectedTierId(nextTierId);
+    } else {
+      const ev =
+        CONCERT_CATALOG.find((e) => e.id === (nextEventId ?? selectedEventId)) ??
+        selectedEvent;
+      setSelectedTierId(ev.tiers[0].id);
+    }
+    setTicketCount(4);
     hasActiveHoldRef.current = false;
     setHasActiveHold(false);
     setHasBookedPass(false);
     setSplitMode('equal');
+    setSelectedUpi('GPay');
+    setUseCustomUpi(false);
+    setCustomUpiId('');
     setRemovedMember(null);
     setCountdownSeconds(15 * 60);
-    setMembers((prev) =>
-      prev.map((m) => ({ ...m, paid: false, customAmount: undefined }))
+    setMembers(
+      INITIAL_SQUAD_MEMBERS.map((m) => ({
+        ...m,
+        paid: false,
+        customAmount: undefined,
+      }))
     );
+  };
+
+  const resetEventBookingState = (nextEventId: string, nextTierId: string) => {
+    resetSplitDraftState(nextEventId, nextTierId);
   };
 
   const handleDismissHold = () => {
@@ -251,6 +296,11 @@ export default function App() {
     navigateTo('split');
   };
 
+  const invalidateProvisionalPass = () => {
+    setHasBookedPass(false);
+    setBookedPass(null);
+  };
+
   const handleChangeSplitMode = (mode: SplitMode) => {
     if (mode === 'custom' && splitMode === 'equal') {
       const equalList = computeEqualShares(totalAmount, members.length);
@@ -261,12 +311,12 @@ export default function App() {
         }))
       );
     }
-    setHasBookedPass(false);
+    invalidateProvisionalPass();
     setSplitMode(mode);
   };
 
   const handleChangeCustomAmount = (id: string, amount: number) => {
-    setHasBookedPass(false);
+    invalidateProvisionalPass();
     setMembers((prev) =>
       prev.map((m) => (m.id === id ? { ...m, customAmount: amount } : m))
     );
@@ -274,7 +324,7 @@ export default function App() {
 
   const handleAddFriend = (newFriend: Omit<SquadMember, 'id' | 'paid'>) => {
     const id = `member-${Date.now()}`;
-    setHasBookedPass(false);
+    invalidateProvisionalPass();
     setMembers((prev) => [
       ...prev,
       {
@@ -290,7 +340,7 @@ export default function App() {
   const handleRemoveMember = (id: string) => {
     const target = members.find((m) => m.id === id);
     if (!target || target.isSelf) return;
-    setHasBookedPass(false);
+    invalidateProvisionalPass();
     setRemovedMember(target);
     setMembers((prev) => {
       const next = prev.filter((m) => m.id !== id);
@@ -303,15 +353,25 @@ export default function App() {
 
   const handleUndoRemove = () => {
     if (!removedMember) return;
-    setHasBookedPass(false);
+    invalidateProvisionalPass();
     setMembers((prev) => [...prev, removedMember]);
     setRemovedMember(null);
   };
 
   const handleToggleFriendPaid = (id: string) => {
-    setMembers((prev) =>
-      prev.map((m) => (m.id === id ? { ...m, paid: !m.paid } : m))
+    if (!bookedPass) return;
+    const nextMembers = bookedPass.members.map((m) =>
+      m.id === id ? { ...m, paid: !m.paid } : m
     );
+    const nextAllPaid = nextMembers.every((m) => m.isSelf || m.paid);
+    setBookedPass({ ...bookedPass, members: nextMembers });
+
+    if (nextAllPaid) {
+      // Booking is finished once every squad member has paid -> reset Split Pay draft
+      resetSplitDraftState();
+    } else if (hasBookedPass) {
+      setMembers(nextMembers);
+    }
   };
 
   const bookingRef = `THLM-${selectedEvent.city
@@ -322,6 +382,16 @@ export default function App() {
     ? customUpiId.trim() || 'UPI ID'
     : selectedUpi;
 
+  const homeShowsConfirmedPass =
+    hasBookedPass || (Boolean(bookedPass) && !hasActiveHold);
+  const bookedPassEvent = bookedPass
+    ? (CONCERT_CATALOG.find((e) => e.id === bookedPass.eventId) ?? selectedEvent)
+    : selectedEvent;
+  const bookedPassTier = bookedPass
+    ? (bookedPassEvent.tiers.find((t) => t.id === bookedPass.tierId) ??
+      bookedPassEvent.tiers[0])
+    : selectedTier;
+
   return (
     <>
       {view === 'home' && (
@@ -329,19 +399,19 @@ export default function App() {
           events={CONCERT_CATALOG}
           cities={CITIES}
           selectedCityId={selectedCityId}
-          activeEvent={selectedEvent}
-          activeTier={selectedTier}
-          ticketCount={ticketCount}
-          squadCount={members.length}
+          activeEvent={homeShowsConfirmedPass && bookedPass ? bookedPassEvent : selectedEvent}
+          activeTier={homeShowsConfirmedPass && bookedPass ? bookedPassTier : selectedTier}
+          ticketCount={homeShowsConfirmedPass && bookedPass ? bookedPass.ticketCount : ticketCount}
+          squadCount={homeShowsConfirmedPass && bookedPass ? bookedPass.members.length : members.length}
           countdownSeconds={countdownSeconds}
           hasActiveHold={hasActiveHold}
-          hasBookedPass={hasBookedPass}
+          hasBookedPass={homeShowsConfirmedPass}
           isDark={isDark}
           onOpenCityPicker={() => setIsCityPickerOpen(true)}
           onSelectEvent={handleSelectEvent}
           onQuickSplitEvent={handleQuickSplitEvent}
           onQuickResumeSplit={() =>
-            navigateTo(hasBookedPass ? 'pass' : 'split')
+            navigateTo(homeShowsConfirmedPass ? 'pass' : 'split')
           }
           onDismissHold={handleDismissHold}
           onNavigate={navigateTo}
@@ -395,12 +465,14 @@ export default function App() {
           customUpiId={customUpiId}
           useCustomUpi={useCustomUpi}
           countdownSeconds={countdownSeconds}
-          isDark={isDark}
+          hasBookedPass={hasBookedPass}
+          paidMethodLabel={confirmedPaymentLabel}
           removedMember={removedMember}
           backTarget={splitBackTarget}
           onBack={() => navigateTo(splitBackTarget)}
           onGoToConcert={() => navigateTo('concert')}
           onGoToHome={() => navigateTo('home')}
+          onGoToPass={() => navigateTo('pass')}
           onOpenAddFriend={() => setIsAddFriendOpen(true)}
           onRemoveMember={handleRemoveMember}
           onUndoRemove={handleUndoRemove}
@@ -410,10 +482,27 @@ export default function App() {
           onToggleCustomUpi={setUseCustomUpi}
           onChangeCustomUpiId={setCustomUpiId}
           onResetTimer={() => setCountdownSeconds(15 * 60)}
-          onToggleTheme={() => setIsDark((prev) => !prev)}
           onConfirmPay={() => {
+            const snapshotMembers = members.map((m) => ({ ...m }));
+            const allSettled = snapshotMembers.every((m) => m.isSelf || m.paid);
+            setBookedPass({
+              eventId: selectedEvent.id,
+              tierId: selectedTier.id,
+              ticketCount,
+              members: snapshotMembers,
+              shares: { ...shares },
+              splitMode,
+              selectedUpi,
+              paidMethodLabel: currentPaymentLabel,
+              bookingRef,
+            });
             setConfirmedPaymentLabel(currentPaymentLabel);
-            setHasBookedPass(true);
+            if (allSettled) {
+              // Single-member or pre-settled booking finishes immediately -> reset Split Pay
+              resetSplitDraftState();
+            } else {
+              setHasBookedPass(true);
+            }
             navigateTo('pass');
           }}
         />
@@ -421,20 +510,34 @@ export default function App() {
 
       {view === 'pass' && (
         <BookedQrPassView
-          event={selectedEvent}
-          selectedTier={selectedTier}
-          ticketCount={ticketCount}
-          members={members}
-          shares={shares}
-          paidMethodLabel={confirmedPaymentLabel}
-          selectedUpi={selectedUpi}
-          bookingRef={bookingRef}
+          event={bookedPass ? bookedPassEvent : selectedEvent}
+          selectedTier={bookedPass ? bookedPassTier : selectedTier}
+          ticketCount={bookedPass ? bookedPass.ticketCount : ticketCount}
+          members={bookedPass ? bookedPass.members : members}
+          shares={bookedPass ? bookedPass.shares : shares}
+          paidMethodLabel={
+            bookedPass ? bookedPass.paidMethodLabel : confirmedPaymentLabel
+          }
+          selectedUpi={bookedPass ? bookedPass.selectedUpi : selectedUpi}
+          bookingRef={bookedPass ? bookedPass.bookingRef : bookingRef}
           countdownSeconds={countdownSeconds}
           hasActiveHold={hasActiveHold}
-          hasBookedPass={hasBookedPass}
+          hasBookedPass={bookedPass !== null}
           onToggleFriendPaid={handleToggleFriendPaid}
           onBack={() => navigateTo(passBackTarget)}
-          onBackToSplit={() => navigateTo('split')}
+          onBackToSplit={() => {
+            if (bookedPass && !hasBookedPass) {
+              setSelectedEventId(bookedPass.eventId);
+              setSelectedTierId(bookedPass.tierId);
+              setTicketCount(bookedPass.ticketCount);
+              setMembers(bookedPass.members);
+              setSplitMode(bookedPass.splitMode);
+              setSelectedUpi(bookedPass.selectedUpi);
+              setConfirmedPaymentLabel(bookedPass.paidMethodLabel);
+              setHasBookedPass(true);
+            }
+            navigateTo('split');
+          }}
           onNavigate={navigateTo}
         />
       )}

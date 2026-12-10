@@ -31,13 +31,25 @@ export const AddFriendSheet: React.FC<AddFriendSheetProps> = ({
       return;
     }
 
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyOverscroll = document.body.style.overscrollBehavior;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    document.body.style.overscrollBehavior = 'none';
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.overscrollBehavior = prevBodyOverscroll;
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -96,14 +108,14 @@ export const AddFriendSheet: React.FC<AddFriendSheetProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-[#1C1C19]/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 overscroll-none touch-none flex items-end md:items-center justify-center bg-[#1C1C19]/50 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-friend-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[430px] md:max-w-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface rounded-t-[24px] md:rounded-[20px] border-t md:border border-light-on-surface dark:border-dark-outline-variant p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-xl transition-transform duration-200 ease-out"
+        className="w-full max-w-[430px] md:max-w-md max-h-[88vh] overflow-y-auto overscroll-contain touch-pan-y bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface rounded-t-[24px] md:rounded-[20px] border-t md:border border-light-on-surface dark:border-dark-outline-variant p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-xl transition-transform duration-200 ease-out"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-10 h-1 bg-light-outline-variant dark:bg-dark-outline-variant rounded-full mx-auto mb-4 md:hidden" />

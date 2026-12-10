@@ -104,6 +104,13 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     await user.click(screen.getByRole('button', { name: /Split 4-Way/i }));
     await user.click(screen.getByRole('button', { name: 'Custom amounts' }));
 
+    // Self row reserves the same 44px trailing slot as friend remove buttons so inputs align uniformly
+    const selfInput = screen.getByLabelText(/Custom share for Diya \(You\)/i);
+    const selfTrailingGroup = selfInput.closest('label')?.parentElement as HTMLElement;
+    const spacer = selfTrailingGroup.querySelector('[data-align-spacer="true"]');
+    expect(spacer).toBeInTheDocument();
+    expect(spacer?.className).toContain('w-[44px]');
+
     await user.click(screen.getByRole('button', { name: 'Add friend' }));
 
     // Too-short name
@@ -127,7 +134,8 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText('Your Squad (5)')).toBeInTheDocument();
-    expect(screen.getByText(/vikram@okaxis · UPI link/i)).toBeInTheDocument();
+    expect(screen.getByText('vikram@okaxis')).toBeInTheDocument();
+    expect(screen.queryByText(/· UPI link/i)).not.toBeInTheDocument();
     expect(
       (screen.getByLabelText('Custom share for Vikram Shenoy') as HTMLInputElement).value
     ).toBe('');
@@ -242,7 +250,7 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     expect(screen.getByText('THLM-KOC-4X-SQU')).toBeInTheDocument();
 
     await fakeUser.click(
-      screen.getByRole('button', { name: /Edit Squad or UPI App/i })
+      screen.getByRole('button', { name: 'Edit Squad' })
     );
     await fakeUser.click(
       screen.getByRole('button', { name: 'Remove Rohan Menon' })
@@ -264,5 +272,280 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
 
     // Still no hold banner appears
     expect(screen.queryByText(/Squad Hold Active/i)).not.toBeInTheDocument();
+  });
+
+  it('starts hold timer at 15:00 on direct #split deep link (ISSUE-04)', () => {
+    window.location.hash = '#split';
+    render(<App />);
+
+    expect(screen.getByText('15:00')).toBeInTheDocument();
+  });
+
+  it('warns when pass count and squad size differ (ISSUE-03)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // Select 5 passes on Concert Detail while squad has 4 members
+    await user.click(screen.getByRole('button', { name: /Pick Passes/i }));
+    await user.click(screen.getByRole('button', { name: 'Increase pass count' }));
+    await user.click(
+      screen.getAllByRole('button', { name: /Continue to Squad Split/i })[0]
+    );
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      /5 passes for 4 people: 1 pass is unassigned/i
+    );
+    expect(screen.getByRole('button', { name: 'Adjust passes' })).toBeInTheDocument();
+
+    // Add 2 friends so squad (6) > passes (5)
+    await user.click(screen.getAllByRole('button', { name: 'Add friend' })[0]);
+    await user.click(screen.getByRole('button', { name: /Kiran Dev/i }));
+    await user.click(screen.getAllByRole('button', { name: 'Add friend' })[0]);
+    await user.click(screen.getByRole('button', { name: /Neha Thomas/i }));
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      /5 passes for 6 people: add passes or remove a member so everyone has a ticket/i
+    );
+  });
+
+  it('prevents paying twice when pressing browser back after confirming a pass (ISSUE-02)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /Split 4-Way/i }));
+    await user.click(
+      screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0]
+    );
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
+    expect(screen.getByText('THLM-KOC-4X-SQU')).toBeInTheDocument();
+
+    // Press browser back -> lands on #split in paid state, not active Pay CTA
+    act(() => {
+      window.location.hash = '#split';
+      fireEvent(window, new PopStateEvent('popstate', { state: { view: 'split' } }));
+    });
+
+    expect(screen.getByText('Paid')).toBeInTheDocument();
+    expect(screen.getByText(/Paid ₹449 via GPay/i)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Pay ₹449 & Send Links/i })
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getAllByRole('button', { name: 'View Booked QR Pass' })[0]
+    );
+    expect(screen.getByText('THLM-KOC-4X-SQU')).toBeInTheDocument();
+  });
+
+  it('enforces non-overlapping wrapping rows, modal scroll bounds, and z-index layering across screens', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(<App />);
+
+    // Home header (z-20) and main scroll clearance stay clear of mobile bottom nav (z-30) and CityPickerSheet modal (z-50)
+    const header = document.querySelector('header');
+    expect(header?.className).toContain('z-20');
+    expect(document.querySelector('main')?.className).toContain(
+      'pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]'
+    );
+
+    await user.click(screen.getByRole('button', { name: /Selected city Kochi/i }));
+    const cityDialog = screen.getByRole('dialog');
+    expect(cityDialog.className).toContain('z-50');
+    expect(cityDialog.className).toContain('overscroll-none');
+    expect(cityDialog.className).toContain('touch-none');
+    expect(document.documentElement.style.overflow).toBe('hidden');
+    expect(document.body.style.overflow).toBe('hidden');
+    const cityScrollArea = within(cityDialog)
+      .getByText('Popular Circuit Cities')
+      .closest('.overflow-y-auto') as HTMLElement;
+    expect(cityScrollArea.className).toContain('overscroll-contain');
+    expect(cityScrollArea.className).toContain('touch-pan-y');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(document.documentElement.style.overflow).toBe('');
+    expect(document.body.style.overflow).toBe('');
+
+    // Enter split -> main clears sticky footer and AddFriendSheet panel supports vertical scroll while locking background
+    await user.click(screen.getByRole('button', { name: /Split 4-Way/i }));
+    expect(document.querySelector('main')?.className).toContain(
+      'pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))]'
+    );
+    await user.click(screen.getByRole('button', { name: 'Add friend' }));
+    const addDialog = screen.getByRole('dialog');
+    expect(addDialog.className).toContain('overscroll-none');
+    expect(addDialog.className).toContain('touch-none');
+    const sheetPanel = addDialog.firstElementChild as HTMLElement;
+    expect(sheetPanel.className).toContain('overflow-y-auto');
+    expect(sheetPanel.className).toContain('overscroll-contain');
+    expect(sheetPanel.className).toContain('touch-pan-y');
+    expect(sheetPanel.className).toContain('max-h-[88vh]');
+    expect(document.body.style.overflow).toBe('hidden');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(document.body.style.overflow).toBe('');
+
+    // Complete booking -> settlement rows use flex-wrap and untruncated member names (ISSUE-01 & ISSUE-06)
+    await user.click(
+      screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0]
+    );
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
+
+    const arjunLabel = screen.getByText('Arjun Nair');
+    expect(arjunLabel.className).not.toContain('truncate');
+    const rowCard = arjunLabel.closest('div.rounded-\\[14px\\]') as HTMLElement;
+    expect(rowCard.className).toContain('flex-wrap');
+    const copyBtn = screen.getAllByRole('button', { name: 'Copy Link' })[0];
+    expect((copyBtn.parentElement as HTMLElement).className).toContain('flex-wrap');
+    expect((copyBtn.parentElement as HTMLElement).className).not.toContain('shrink-0');
+  });
+
+  it('locks background scroll in modals, aligns custom-split rows, limits theme switch to Home, and locks settled squad edits', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(<App />);
+
+    // 1. Background scroll lock on CityPickerSheet (Escape + backdrop click restore scroll)
+    await user.click(screen.getByRole('button', { name: /Selected city Kochi/i }));
+    expect(document.documentElement.style.overflow).toBe('hidden');
+    expect(document.body.style.overflow).toBe('hidden');
+    await user.click(screen.getByRole('dialog'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.documentElement.style.overflow).toBe('');
+    expect(document.body.style.overflow).toBe('');
+
+    // 2. Theme toggle exists on Home, absent on Concert Detail, Split with Squad, and Booked QR Pass
+    expect(
+      screen.getAllByRole('button', { name: /Switch to dark mode/i }).length
+    ).toBeGreaterThanOrEqual(1);
+
+    await user.click(screen.getByRole('button', { name: /Pick Passes/i }));
+    expect(
+      screen.queryByRole('button', { name: /Switch to (dark|light)/i })
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getAllByRole('button', { name: /Continue to Squad Split/i })[0]
+    );
+    expect(
+      screen.queryByRole('button', { name: /Switch to (dark|light)/i })
+    ).not.toBeInTheDocument();
+
+    // 3. Custom amounts row alignment: self row matches 44px trailing slot of friend remove buttons
+    await user.click(screen.getByRole('button', { name: 'Custom amounts' }));
+    const selfInput = screen.getByLabelText(/Custom share for Diya \(You\)/i);
+    const selfTrailing = selfInput.closest('label')?.parentElement as HTMLElement;
+    const spacer = selfTrailing.querySelector('[data-align-spacer="true"]');
+    expect(spacer).toBeInTheDocument();
+    expect(spacer?.className).toContain('w-[44px]');
+    expect(spacer?.className).toContain('-mr-2');
+
+    // Removing all friends removes the trailing spacer too
+    await user.click(screen.getByRole('button', { name: 'Remove Arjun Nair' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Meera Varma' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Rohan Menon' }));
+    expect(document.querySelector('[data-align-spacer="true"]')).not.toBeInTheDocument();
+
+    // Restore 2-person squad for settlement check
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    await user.click(screen.getByRole('button', { name: 'Equal split' }));
+    await user.click(
+      screen.getAllByRole('button', { name: /Pay ₹898 & Send Links/i })[0]
+    );
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
+
+    // Partially paid -> shows "Edit Squad" (never "Edit Squad or UPI App") and no theme switch
+    expect(
+      screen.queryByRole('button', { name: /Switch to (dark|light)/i })
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit Squad' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /UPI App/i })
+    ).not.toBeInTheDocument();
+
+    // 4. All members marked paid -> hides Edit Squad and locks Split Pay to read-only All Paid view
+    await user.click(screen.getByRole('button', { name: 'Mark Paid' }));
+    expect(screen.getByText('2/2 Paid')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Edit Squad/i })
+    ).not.toBeInTheDocument();
+
+    // Reverting friend to pending restores Edit Squad if needed
+    await user.click(screen.getByRole('button', { name: 'Mark Pending' }));
+    expect(screen.getByRole('button', { name: 'Edit Squad' })).toBeInTheDocument();
+
+    // Mark paid again -> booking finishes and Split Pay resets cleanly (4 default members, Equal split, Pay CTA)
+    await user.click(screen.getByRole('button', { name: 'Mark Paid' }));
+    await user.click(screen.getAllByRole('button', { name: 'Split Pay' })[0]);
+    expect(screen.getByText('Your Squad (4)')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add friend' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Change tier or pass count/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0]
+    ).toBeInTheDocument();
+
+    // Confirmed QR pass remains accessible in My Passes
+    await user.click(screen.getByRole('button', { name: /All Kochi Gigs/i }));
+    await user.click(screen.getAllByRole('button', { name: 'My Passes' })[0]);
+    expect(screen.getByText('Squad Passes Confirmed')).toBeInTheDocument();
+    expect(screen.getByText('2/2 Paid')).toBeInTheDocument();
+  });
+
+  it('resets Split Pay immediately when a 1-member solo booking completes and restarts hold timer on popstate back', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(<App />);
+
+    // Customize tier, pass count, UPI method, and reduce squad to solo (1 member)
+    await user.click(screen.getByRole('button', { name: /Pick Passes/i }));
+    await user.click(screen.getByRole('button', { name: /Frontline Pit/i }));
+    await user.click(screen.getByRole('button', { name: 'Decrease pass count' }));
+    await user.click(
+      screen.getAllByRole('button', { name: /Continue to Squad Split/i })[0]
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Remove Arjun Nair' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Meera Varma' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Rohan Menon' }));
+    await user.click(screen.getByRole('button', { name: 'Paytm' }));
+
+    // Pay solo (3x ₹699 = ₹2,097) -> finishes immediately (1/1 Paid)
+    await user.click(
+      screen.getAllByRole('button', { name: /Pay ₹2,097 & Send Links/i })[0]
+    );
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
+
+    expect(screen.getByText('Squad Passes Confirmed')).toBeInTheDocument();
+    expect(screen.getByText('1/1 Paid')).toBeInTheDocument();
+    expect(screen.getByText('Paid via Paytm')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Edit Squad/i })
+    ).not.toBeInTheDocument();
+
+    // Browser back to #split gets the freshly reset Split Pay (4 members, default ₹449 tier, 15:00 ticking hold)
+    act(() => {
+      window.location.hash = '#split';
+      fireEvent(window, new PopStateEvent('popstate', { state: { view: 'split' } }));
+    });
+    expect(screen.getByText('Your Squad (4)')).toBeInTheDocument();
+    expect(screen.getByText('15:00')).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0]
+    ).toBeInTheDocument();
+
+    // Verify timer actively ticks after popstate back
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(screen.getByText('14:55')).toBeInTheDocument();
   });
 });

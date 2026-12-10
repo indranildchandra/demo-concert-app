@@ -219,7 +219,7 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 md:px-6 pt-4 md:pt-7 pb-24 md:pb-14 flex flex-col gap-5 md:gap-7">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 md:px-6 pt-4 md:pt-7 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] md:pb-14 flex flex-col gap-5 md:gap-7">
 
         {/* Active Hold / Quick Resume Strip — only shown once a hold or pass is active */}
         {(hasActiveHold || hasBookedPass) && (
@@ -439,7 +439,7 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
                 ? 'Matching Gigs Across India'
                 : `Matching Gigs in ${cityLabel}`}
             </h2>
-            <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+            <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap shrink-0">
               {gridEvents.length} {gridEvents.length === 1 ? 'show' : 'shows'}
             </span>
           </div>

@@ -175,7 +175,7 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
           </div>
         </header>
 
-        <main className="flex-1 w-full max-w-2xl mx-auto px-4 md:px-6 pt-8 pb-24 flex flex-col items-center justify-center">
+        <main className="flex-1 w-full max-w-2xl mx-auto px-4 md:px-6 pt-8 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] md:pb-12 flex flex-col items-center justify-center">
           <div className="w-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-[20px] border border-light-on-surface dark:border-dark-outline-variant p-6 md:p-8 text-center flex flex-col items-center gap-4">
             <div className="w-14 h-14 rounded-full bg-light-surface-variant dark:bg-dark-surface-variant text-light-primary dark:text-dark-primary flex items-center justify-center">
               <Ticket className="w-7 h-7" />
@@ -308,7 +308,7 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 md:px-6 pt-5 pb-24 md:pb-14">
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 md:px-6 pt-5 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] md:pb-14">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start">
           {/* Left Column: Gate QR Ticket Card */}
           <div className="md:col-span-5">
@@ -436,15 +436,15 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
                   return (
                     <div
                       key={member.id}
-                      className="rounded-[14px] border border-light-outline-variant dark:border-dark-outline-variant p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-light-surface-container-low/60 dark:bg-dark-surface-container/60"
+                      className="rounded-[14px] border border-light-outline-variant dark:border-dark-outline-variant p-3.5 flex flex-wrap items-center justify-between gap-3 bg-light-surface-container-low/60 dark:bg-dark-surface-container/60"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex items-center gap-3 min-w-[200px] flex-1">
                         <div className="w-10 h-10 rounded-full bg-light-surface-container dark:bg-dark-surface-container-highest border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center font-headline font-bold shrink-0">
                           {member.initial}
                         </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="font-label text-[14px] font-semibold truncate">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <span className="font-label text-[14px] font-semibold">
                               {member.name}
                             </span>
                             <span className="font-mono text-[13px] font-semibold tabular-nums text-light-on-surface dark:text-dark-on-surface">
@@ -454,7 +454,7 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
                           <div className="flex items-center gap-1.5 font-mono text-[12px] mt-0.5">
                             {isPaid ? (
                               <span className="inline-flex items-center gap-1 text-success">
-                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                                 <span>
                                   {member.isSelf
                                     ? `Paid via ${paidMethodLabel}`
@@ -462,8 +462,8 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
                                 </span>
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-warning">
-                                <Clock className="w-3.5 h-3.5" />
+                              <span className="inline-flex items-center gap-1 text-warning break-all">
+                                <Clock className="w-3.5 h-3.5 shrink-0" />
                                 <span>Awaiting {member.handle}</span>
                               </span>
                             )}
@@ -472,7 +472,7 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
                       </div>
 
                       {!member.isSelf && (
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex flex-wrap items-center gap-2">
                           {!isPaid && (
                             <>
                               <button
@@ -533,13 +533,15 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
             </section>
 
             <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={onBackToSplit}
-                className="min-h-[44px] px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-[13px] font-semibold hover:border-light-on-surface transition-colors"
-              >
-                Edit Squad or UPI App
-              </button>
+              {!allPaid && (
+                <button
+                  type="button"
+                  onClick={onBackToSplit}
+                  className="min-h-[44px] px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-[13px] font-semibold hover:border-light-on-surface transition-colors"
+                >
+                  Edit Squad
+                </button>
+              )}
 
               <button
                 type="button"

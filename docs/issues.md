@@ -12,8 +12,9 @@ No console errors, uncaught exceptions or horizontal overflow showed up on any s
 
 ---
 
-## ISSUE-01: Settlement rows overlap on the QR pass screen at tablet width
+## ISSUE-01: Settlement rows overlap on the QR pass screen at tablet width (fixed)
 
+- **Status:** Fixed in `src/components/BookedQrPassView.tsx` by using `flex-wrap` on the settlement rows (`min-w-[200px] flex-1` on member details, wrapping on the action group without `shrink-0`) so actions wrap cleanly onto a second line whenever horizontal space is tight.
 - **Severity:** Medium (visual, blocks reading who has paid)
 - **Screen:** Booked QR Pass, "Squad Split Status" list
 - **Viewport:** Tablet (820px). Desktop is usable but truncates names (see ISSUE-06). Mobile is fine.
@@ -33,8 +34,9 @@ No console errors, uncaught exceptions or horizontal overflow showed up on any s
 
 ---
 
-## ISSUE-02: Browser back after paying reopens checkout with an active Pay button
+## ISSUE-02: Browser back after paying reopens checkout with an active Pay button (fixed)
 
+- **Status:** Fixed in `src/App.tsx` and `src/components/SplitSquadView.tsx`. `SplitSquadView` now receives `hasBookedPass`, `paidMethodLabel`, and `onGoToPass`. When a pass is already confirmed, `#split` shows a `Paid` badge, hides the UPI checkout form, and swaps the primary button to `View Booked QR Pass` until the user edits the squad, tier, or pass count. Covered by regression tests in `src/test/edgeCasesAndFlows.test.tsx`.
 - **Severity:** Medium (in a real UPI integration this invites a second payment)
 - **Screens:** Booked QR Pass, then Split with Squad
 - **Viewport:** All
@@ -52,8 +54,9 @@ No console errors, uncaught exceptions or horizontal overflow showed up on any s
 
 ---
 
-## ISSUE-03: Pass count and squad size are independent, so passes can go unassigned
+## ISSUE-03: Pass count and squad size are independent, so passes can go unassigned (fixed)
 
+- **Status:** Fixed in `src/components/SplitSquadView.tsx`. When `ticketCount !== members.length`, an inline warning banner states the mismatch (unassigned passes or members needing passes) and provides `Add friend` and `Adjust passes` buttons. Covered by regression tests in `src/test/edgeCasesAndFlows.test.tsx`.
 - **Severity:** Low (logic gap, no crash)
 - **Screens:** Concert Detail, Split with Squad
 - **Evidence:** `demo/screenshots/mobile/07-concert-detail-pass-selection.webp` (5 passes, "~₹561 / friend"), `demo/screenshots/mobile/08-squad-split-equal.webp` (5x Squad Standing split across 4 members)
@@ -69,8 +72,9 @@ No console errors, uncaught exceptions or horizontal overflow showed up on any s
 
 ---
 
-## ISSUE-04: Hold timer starts at 07:45 on a deep link but 15:00 in the normal flow
+## ISSUE-04: Hold timer starts at 07:45 on a deep link but 15:00 in the normal flow (fixed)
 
+- **Status:** Fixed in `src/App.tsx` and `README.md`. `countdownSeconds` now initializes to `15 * 60` (`15:00`) so `#split` deep links match normal navigation. Covered by regression tests in `src/test/edgeCasesAndFlows.test.tsx`.
 - **Severity:** Low (inconsistency)
 - **Screen:** Split with Squad
 
@@ -99,8 +103,9 @@ No console errors, uncaught exceptions or horizontal overflow showed up on any s
 
 ---
 
-## ISSUE-06: Member names truncate in the settlement list on desktop
+## ISSUE-06: Member names truncate in the settlement list on desktop (fixed)
 
+- **Status:** Fixed alongside ISSUE-01 in `src/components/BookedQrPassView.tsx`. Removed `truncate` from member names and gave the member details block `min-w-[200px] flex-1` with a wrapping action row.
 - **Severity:** Low (cosmetic)
 - **Viewport:** Desktop (1440px)
 - **Evidence:** `demo/screenshots/desktop/11-booked-qr-pass.webp`
@@ -111,13 +116,13 @@ Names such as "Meera Varma" and "Rohan Menon" render as "Meera Var..." and "Roha
 
 ## ISSUE-07: CI fails at `npm install` on main (fixed)
 
-- **Status:** Fixed in PR #1 by bumping `esbuild` to `^0.28.0` and refreshing `bun.lock`. Verified with a clean `npm install` and `npm run check` on Node 22.
+- **Status:** Fixed in `.github/workflows/ci.yml` (`oven-sh/setup-bun@v2`, `bun install --frozen-lockfile`, and `bun run check`) after bumping `esbuild` to `^0.28.0` and updating `bun.lock`.
 - **Severity:** Medium (CI was red on every push, so it caught nothing)
 - **Where:** `.github/workflows/ci.yml`, job `verify`
 
 **Was:** `npm install` exited with `ERESOLVE could not resolve`. `package.json` pins `esbuild@^0.25.0` as a dev dependency, while `vite@8.4.2` (resolved from `^8.3.0`) declares the peer `esbuild@"^0.27.0 || ^0.28.0"`. `npm run check` never ran. Local installs passed under Bun, which does not enforce peer ranges the same way.
 
-**Follow-up:** there is no `package-lock.json`, so CI resolves fresh versions on every run and a future upstream release can break it again. Committing a lockfile, or switching the workflow to `bun install --frozen-lockfile`, would pin CI to what was tested.
+**Resolution:** CI now runs `bun install --frozen-lockfile`, pinning every workflow run to the committed `bun.lock`.
 
 ---
 

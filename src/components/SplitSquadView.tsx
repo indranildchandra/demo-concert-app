@@ -4,11 +4,10 @@ import {
   UserPlus,
   X,
   RotateCcw,
-  Sun,
-  Moon,
   ChevronRight,
   CheckCircle2,
   Loader2,
+  AlertTriangle,
 } from 'lucide-react';
 import {
   AvatarTone,
@@ -31,12 +30,14 @@ interface SplitSquadViewProps {
   customUpiId: string;
   useCustomUpi: boolean;
   countdownSeconds: number;
-  isDark: boolean;
+  hasBookedPass: boolean;
+  paidMethodLabel: string;
   removedMember: SquadMember | null;
   backTarget: 'home' | 'concert';
   onBack: () => void;
   onGoToConcert: () => void;
   onGoToHome: () => void;
+  onGoToPass: () => void;
   onOpenAddFriend: () => void;
   onRemoveMember: (id: string) => void;
   onUndoRemove: () => void;
@@ -46,7 +47,6 @@ interface SplitSquadViewProps {
   onToggleCustomUpi: (useCustom: boolean) => void;
   onChangeCustomUpiId: (val: string) => void;
   onResetTimer: () => void;
-  onToggleTheme: () => void;
   onConfirmPay: () => void;
 }
 
@@ -78,12 +78,14 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
   customUpiId,
   useCustomUpi,
   countdownSeconds,
-  isDark,
+  hasBookedPass,
+  paidMethodLabel,
   removedMember,
   backTarget,
   onBack,
   onGoToConcert,
   onGoToHome,
+  onGoToPass,
   onOpenAddFriend,
   onRemoveMember,
   onUndoRemove,
@@ -93,7 +95,6 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
   onToggleCustomUpi,
   onChangeCustomUpiId,
   onResetTimer,
-  onToggleTheme,
   onConfirmPay,
 }) => {
   const [isPaying, setIsPaying] = useState(false);
@@ -118,6 +119,8 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
   );
   const splitDelta = totalAmount - assignedTotal;
   const isSplitBalanced = splitDelta === 0;
+  const allSquadPaid =
+    hasBookedPass && members.every((m) => m.isSelf || m.paid);
 
   const handlePayClick = () => {
     if (countdownSeconds <= 0) {
@@ -169,7 +172,18 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
             Split with Squad
           </span>
 
-          {countdownSeconds > 0 ? (
+          {hasBookedPass ? (
+            <span
+              aria-label={
+                allSquadPaid
+                  ? 'All squad shares paid'
+                  : 'Booking payment confirmed'
+              }
+              className="font-mono text-[12px] leading-[16px] font-medium px-2.5 py-1 rounded-full bg-[#DCFCE7] text-success shrink-0"
+            >
+              {allSquadPaid ? 'All Paid' : 'Paid'}
+            </span>
+          ) : countdownSeconds > 0 ? (
             <span
               aria-label={`Hold timer ${formatCountdown(countdownSeconds)} remaining`}
               className="font-mono text-[12px] leading-[16px] font-medium px-2.5 py-1 rounded-full bg-light-surface-variant dark:bg-dark-surface-variant text-light-primary dark:text-dark-primary tabular-nums shrink-0"
@@ -193,7 +207,7 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 md:px-6 pt-4 md:pt-8 pb-32 md:pb-12">
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 md:px-6 pt-4 md:pt-8 pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))] md:pb-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-start">
           {/* Left Column (Mobile Full / Desktop 7 cols): Gig Summary + Squad Members */}
           <div className="md:col-span-7 flex flex-col gap-6">
@@ -209,19 +223,59 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
                 <p className="font-body text-[14px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums truncate">
                   {ticketCount}x {selectedTier.name} · {event.dateLabel}
                 </p>
-                <button
-                  type="button"
-                  onClick={onGoToConcert}
-                  className="self-start inline-flex items-center gap-0.5 font-label text-[12px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline py-1"
-                >
-                  <span>Change tier or pass count</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
+                {!allSquadPaid && (
+                  <button
+                    type="button"
+                    onClick={onGoToConcert}
+                    className="self-start inline-flex items-center gap-0.5 font-label text-[12px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline py-1"
+                  >
+                    <span>Change tier or pass count</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
               <span className="font-mono text-[15px] md:text-[16px] leading-[20px] font-semibold text-light-primary dark:text-dark-primary tabular-nums shrink-0">
                 {formatINR(totalAmount)}
               </span>
             </section>
+
+            {/* Pass count vs Squad size mismatch notice */}
+            {!allSquadPaid && ticketCount !== members.length && (
+              <div
+                role="status"
+                className="rounded-[14px] bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-3 flex flex-wrap items-center justify-between gap-2.5"
+              >
+                <div className="flex items-start gap-2 min-w-0 flex-1">
+                  <AlertTriangle
+                    className="w-4 h-4 text-warning mt-0.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <p className="font-body text-[13px] leading-[18px] text-light-on-surface dark:text-dark-on-surface">
+                    {ticketCount > members.length
+                      ? `${ticketCount} passes for ${members.length} ${members.length === 1 ? 'person' : 'people'}: ${ticketCount - members.length} ${ticketCount - members.length === 1 ? 'pass is' : 'passes are'} unassigned. Add a friend or reduce passes.`
+                      : `${ticketCount} ${ticketCount === 1 ? 'pass' : 'passes'} for ${members.length} people: add passes or remove a member so everyone has a ticket.`}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {ticketCount > members.length && (
+                    <button
+                      type="button"
+                      onClick={onOpenAddFriend}
+                      className="min-h-[34px] px-2.5 py-1 rounded-[8px] bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-label text-[12px] font-semibold text-light-secondary dark:text-dark-secondary hover:border-light-on-surface"
+                    >
+                      Add friend
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={onGoToConcert}
+                    className="min-h-[34px] px-2.5 py-1 rounded-[8px] border border-light-outline-variant dark:border-dark-outline-variant font-label text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-light-on-surface"
+                  >
+                    Adjust passes
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* Squad Members List */}
             <section aria-labelledby="squad-heading" className="flex flex-col gap-3">
@@ -233,19 +287,21 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
                   Your Squad ({members.length})
                 </h2>
 
-                <button
-                  type="button"
-                  onClick={onOpenAddFriend}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-2 font-label text-[12px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline whitespace-nowrap shrink-0"
-                >
-                  <UserPlus className="w-[18px] h-[18px]" aria-hidden="true" />
-                  <span>Add friend</span>
-                </button>
+                {!allSquadPaid && (
+                  <button
+                    type="button"
+                    onClick={onOpenAddFriend}
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-2 font-label text-[12px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline whitespace-nowrap shrink-0"
+                  >
+                    <UserPlus className="w-[18px] h-[18px]" aria-hidden="true" />
+                    <span>Add friend</span>
+                  </button>
+                )}
               </div>
 
               {/* Split Mode Segmented Control */}
-              {members.length > 1 && (
-                <div className="flex items-center justify-between gap-3">
+              {!allSquadPaid && members.length > 1 && (
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div
                     role="group"
                     aria-label="Split calculation mode"
@@ -341,15 +397,13 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
                                 : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
                             }`}
                           >
-                            {member.isSelf
-                              ? member.handle
-                              : `${member.handle} · UPI link`}
+                            {member.handle}
                           </span>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
-                        {splitMode === 'custom' ? (
+                        {splitMode === 'custom' && !allSquadPaid ? (
                           <label className="flex items-center gap-1 bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-[8px] px-2 py-1">
                             <span className="font-mono text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
                               ₹
@@ -382,16 +436,25 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
                           </span>
                         )}
 
-                        {!member.isSelf && (
-                          <button
-                            type="button"
-                            onClick={() => onRemoveMember(member.id)}
-                            aria-label={`Remove ${member.name}`}
-                            className="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center rounded-full text-light-outline dark:text-dark-outline hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
-                          >
-                            <X className="w-[18px] h-[18px]" />
-                          </button>
-                        )}
+                        {!allSquadPaid &&
+                          (!member.isSelf ? (
+                            <button
+                              type="button"
+                              onClick={() => onRemoveMember(member.id)}
+                              aria-label={`Remove ${member.name}`}
+                              className="w-[44px] h-[44px] -mr-2 inline-flex items-center justify-center rounded-full text-light-outline dark:text-dark-outline hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors shrink-0"
+                            >
+                              <X className="w-[18px] h-[18px]" />
+                            </button>
+                          ) : (
+                            members.length > 1 && (
+                              <span
+                                aria-hidden="true"
+                                data-align-spacer="true"
+                                className="w-[44px] h-[44px] -mr-2 shrink-0"
+                              />
+                            )
+                          ))}
                       </div>
                     </div>
                   );
@@ -410,143 +473,144 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
                 id="upi-heading"
                 className="font-headline text-[18px] leading-[24px] font-bold text-light-on-surface dark:text-dark-on-surface tabular-nums"
               >
-                Pay Your {formatINR(selfShare)} via UPI
+                {hasBookedPass
+                  ? `Paid ${formatINR(selfShare)} via ${paidMethodLabel}`
+                  : `Pay Your ${formatINR(selfShare)} via UPI`}
               </h2>
 
-              <div className="grid grid-cols-3 gap-2">
-                {UPI_OPTIONS.map((option) => {
-                  const isActive = !useCustomUpi && selectedUpi === option.id;
-                  return (
+              {hasBookedPass ? (
+                <p className="font-body text-[14px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                  {allSquadPaid
+                    ? 'All squad shares are settled and your gate QR pass is active. Open your pass to scan at the venue gate.'
+                    : 'Your share is confirmed and your squad QR pass is active. View your pass or update pending squad members above to book changes.'}
+                </p>
+              ) : (
+                <>
+                  <div className="grid grid-cols-3 gap-2">
+                    {UPI_OPTIONS.map((option) => {
+                      const isActive = !useCustomUpi && selectedUpi === option.id;
+                      return (
+                        <button
+                          key={option.id}
+                          type="button"
+                          aria-pressed={isActive}
+                          onClick={() => {
+                            onToggleCustomUpi(false);
+                            onSelectUpi(option.id);
+                            setUpiError('');
+                          }}
+                          className={`min-h-[48px] py-3 px-2 rounded-[16px] font-label text-[14px] leading-[20px] font-semibold text-center whitespace-nowrap transition-all ${
+                            isActive
+                              ? 'bg-light-surface-variant dark:bg-dark-surface-variant border-2 border-light-primary dark:border-dark-primary text-light-on-surface dark:text-dark-on-surface'
+                              : 'bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-on-surface dark:hover:border-dark-outline'
+                          }`}
+                        >
+                          {option.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Optional manual UPI ID */}
+                  <div className="flex flex-col gap-2">
                     <button
-                      key={option.id}
                       type="button"
-                      aria-pressed={isActive}
                       onClick={() => {
-                        onToggleCustomUpi(false);
-                        onSelectUpi(option.id);
+                        onToggleCustomUpi(!useCustomUpi);
                         setUpiError('');
                       }}
-                      className={`min-h-[48px] py-3 px-2 rounded-[16px] font-label text-[14px] leading-[20px] font-semibold text-center whitespace-nowrap transition-all ${
-                        isActive
-                          ? 'bg-light-surface-variant dark:bg-dark-surface-variant border-2 border-light-primary dark:border-dark-primary text-light-on-surface dark:text-dark-on-surface'
-                          : 'bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-on-surface dark:hover:border-dark-outline'
-                      }`}
+                      className="self-start font-label text-[12px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline py-1"
                     >
-                      {option.label}
+                      {useCustomUpi
+                        ? 'Use GPay / PhonePe / Paytm instead'
+                        : 'Or enter another UPI ID'}
                     </button>
-                  );
-                })}
-              </div>
 
-              {/* Optional manual UPI ID */}
-              <div className="flex flex-col gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onToggleCustomUpi(!useCustomUpi);
-                    setUpiError('');
-                  }}
-                  className="self-start font-label text-[12px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline py-1"
-                >
-                  {useCustomUpi
-                    ? 'Use GPay / PhonePe / Paytm instead'
-                    : 'Or enter another UPI ID'}
-                </button>
+                    {useCustomUpi && (
+                      <input
+                        type="text"
+                        value={customUpiId}
+                        onChange={(e) => {
+                          onChangeCustomUpiId(e.target.value);
+                          setUpiError('');
+                        }}
+                        placeholder="yourname@okicici"
+                        aria-label="Enter custom UPI ID"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[12px] bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-on-surface dark:border-dark-outline-variant font-mono text-[13px] text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline focus:outline-none"
+                      />
+                    )}
+                  </div>
 
-                {useCustomUpi && (
-                  <input
-                    type="text"
-                    value={customUpiId}
-                    onChange={(e) => {
-                      onChangeCustomUpiId(e.target.value);
-                      setUpiError('');
-                    }}
-                    placeholder="yourname@okicici"
-                    aria-label="Enter custom UPI ID"
-                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[12px] bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-on-surface dark:border-dark-outline-variant font-mono text-[13px] text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline focus:outline-none"
-                  />
-                )}
-              </div>
+                  <p className="font-body text-[14px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                    Passes lock for 15 mins while your squad taps their WhatsApp UPI link.
+                  </p>
 
-              <p className="font-body text-[14px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
-                Passes lock for 15 mins while your squad taps their WhatsApp UPI link.
-              </p>
-
-              {upiError && (
-                <p
-                  role="alert"
-                  className="text-[13px] font-medium text-light-error dark:text-dark-error"
-                >
-                  {upiError}
-                </p>
+                  {upiError && (
+                    <p
+                      role="alert"
+                      className="text-[13px] font-medium text-light-error dark:text-dark-error"
+                    >
+                      {upiError}
+                    </p>
+                  )}
+                </>
               )}
 
               {/* Desktop Checkout Bar inside Card */}
               <div className="hidden md:flex flex-col gap-3 pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant">
                 <div className="flex items-baseline justify-between">
                   <span className="font-label text-[13px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    Your 1/{members.length} share
+                    {hasBookedPass ? `Paid via ${paidMethodLabel}` : `Your 1/${members.length} share`}
                   </span>
                   <span className="font-mono text-[20px] font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums">
                     {formatINR(selfShare)}
                   </span>
                 </div>
 
-                <button
-                  type="button"
-                  disabled={isPaying}
-                  onClick={handlePayClick}
-                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border border-light-on-surface dark:border-dark-on-primary shadow-[0_2px_0_0_#1C1C19] font-label text-[14px] font-semibold tabular-nums whitespace-nowrap hover:brightness-105 active:translate-y-[1px] active:shadow-none transition-all disabled:opacity-75"
-                >
-                  {isPaying ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>
-                        Opening {useCustomUpi ? 'UPI' : selectedUpi}...
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Pay {formatINR(selfShare)} &amp; Send Links</span>
-                    </>
-                  )}
-                </button>
+                {hasBookedPass ? (
+                  <button
+                    type="button"
+                    onClick={onGoToPass}
+                    className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border border-light-on-surface dark:border-dark-on-primary shadow-[0_2px_0_0_#1C1C19] font-label text-[14px] font-semibold whitespace-nowrap hover:brightness-105 active:translate-y-[1px] active:shadow-none transition-all"
+                  >
+                    <span>View Booked QR Pass</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={isPaying}
+                    onClick={handlePayClick}
+                    className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border border-light-on-surface dark:border-dark-on-primary shadow-[0_2px_0_0_#1C1C19] font-label text-[14px] font-semibold tabular-nums whitespace-nowrap hover:brightness-105 active:translate-y-[1px] active:shadow-none transition-all disabled:opacity-75"
+                  >
+                    {isPaying ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>
+                          Opening {useCustomUpi ? 'UPI' : selectedUpi}...
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Pay {formatINR(selfShare)} &amp; Send Links</span>
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             </section>
 
-            {/* Subtle Theme Switcher & Discover Link Row */}
-            <div className="flex items-center justify-between gap-3 px-1 text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />
-                  <span>Zero split fee</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={onGoToHome}
-                  className="font-semibold text-light-secondary dark:text-dark-secondary hover:underline py-1 whitespace-nowrap"
-                >
-                  All {event.city} Gigs
-                </button>
-              </div>
-
+            {/* Zero Split Fee & Discover Link Row */}
+            <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />
+                <span>Zero split fee</span>
+              </span>
               <button
                 type="button"
-                onClick={onToggleTheme}
-                aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-                className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1 rounded-[8px] border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-on-surface dark:hover:border-dark-outline transition-colors shrink-0"
+                onClick={onGoToHome}
+                className="font-semibold text-light-secondary dark:text-dark-secondary hover:underline py-1 whitespace-nowrap"
               >
-                {isDark ? (
-                  <>
-                    <Sun className="w-3.5 h-3.5" />
-                    <span>Light</span>
-                  </>
-                ) : (
-                  <>
-                    <Moon className="w-3.5 h-3.5" />
-                    <span>Dark</span>
-                  </>
-                )}
+                All {event.city} Gigs
               </button>
             </div>
           </div>
@@ -555,30 +619,40 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
 
       {/* Mobile Sticky Bottom UPI CTA */}
       <footer className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-t border-light-on-surface dark:border-dark-outline-variant px-4 py-3 safe-pb flex items-center justify-between gap-3">
-        <div className="flex flex-col">
-          <span className="font-mono text-[18px] leading-[24px] font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums">
+        <div className="flex flex-col min-w-0">
+          <span className="font-mono text-[18px] leading-[24px] font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums truncate">
             {formatINR(selfShare)}
           </span>
-          <span className="font-label text-[12px] leading-[16px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-            Your 1/{members.length} share
+          <span className="font-label text-[12px] leading-[16px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums truncate">
+            {hasBookedPass ? `Paid via ${paidMethodLabel}` : `Your 1/${members.length} share`}
           </span>
         </div>
 
-        <button
-          type="button"
-          disabled={isPaying}
-          onClick={handlePayClick}
-          className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border border-light-on-surface dark:border-dark-on-primary shadow-[0_2px_0_0_#1C1C19] font-label text-[14px] leading-[20px] font-semibold tabular-nums whitespace-nowrap active:translate-y-[1px] active:shadow-none transition-all disabled:opacity-75"
-        >
-          {isPaying ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Opening {useCustomUpi ? 'UPI' : selectedUpi}...</span>
-            </>
-          ) : (
-            <span>Pay {formatINR(selfShare)} &amp; Send Links</span>
-          )}
-        </button>
+        {hasBookedPass ? (
+          <button
+            type="button"
+            onClick={onGoToPass}
+            className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border border-light-on-surface dark:border-dark-on-primary shadow-[0_2px_0_0_#1C1C19] font-label text-[14px] leading-[20px] font-semibold whitespace-nowrap shrink-0 active:translate-y-[1px] active:shadow-none transition-all"
+          >
+            <span>View Booked QR Pass</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled={isPaying}
+            onClick={handlePayClick}
+            className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border border-light-on-surface dark:border-dark-on-primary shadow-[0_2px_0_0_#1C1C19] font-label text-[14px] leading-[20px] font-semibold tabular-nums whitespace-nowrap shrink-0 active:translate-y-[1px] active:shadow-none transition-all disabled:opacity-75"
+          >
+            {isPaying ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Opening {useCustomUpi ? 'UPI' : selectedUpi}...</span>
+              </>
+            ) : (
+              <span>Pay {formatINR(selfShare)} &amp; Send Links</span>
+            )}
+          </button>
+        )}
       </footer>
     </div>
   );
