@@ -1,0 +1,62 @@
+# AGENTS.md
+
+Instructions for coding agents (Claude Code, Gemini in AI Studio, Codex, Cursor and others) working in this repo.
+
+## What this is
+
+THALAM is a front-end-only demo of a concert booking app with squad split-pay over UPI. It uses React 19, TypeScript, Vite 8 and Tailwind CSS v4. There is no backend and no real payment. All data is static in `src/data/bookingData.ts`.
+
+Read these before changing anything:
+
+- `docs/architecture.md`: screens, hash routing, state model, money rules
+- `docs/user-flows.md`: the flows and their reference screenshots
+- `docs/issues.md`: known bugs. Check here before "fixing" something that may be intended, and update it when you fix or find an issue.
+
+## Commands
+
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run lint     # type-check
+npm test         # vitest
+npm run check    # lint + test + build. Must pass before you commit.
+```
+
+## Two sources of commits
+
+This repo is synced from a Google AI Studio project, so commits land from AI Studio as well as from local work. Before you start, pull the latest `main`. Keep changes small and in focused commits so they merge cleanly with AI Studio edits.
+
+## Rules
+
+- **State lives in `src/App.tsx`.** Views get data and callbacks as props. Do not add a state library or a router without discussing it first.
+- **Navigate only through `navigateTo`.** It handles history, back targets and starting the hold. Never set `view` directly.
+- **Money is whole rupees.** Use `formatINR` for display and `computeEqualShares` for splits. Shares must always add up to the total exactly.
+- **Reset stale state.** Anything that changes the gig, tier, pass count or squad must clear custom shares and `hasBookedPass`, as the existing handlers do.
+- **Mobile first.** Keep touch targets at 44px minimum (48px for primary CTAs) and keep the safe-area padding utilities. Check every layout change at 390px, 820px and 1440px. Tablet width is where layouts have broken before (ISSUE-01).
+- **Design tokens.** Colors and fonts come from the theme in `src/index.css`, which mirrors `design/`. Do not hard-code new hex values in components.
+- **Do not remove** the `copy-unbundled-src-assets` plugin or the `DISABLE_HMR` handling in `vite.config.ts`. AI Studio and production image paths depend on them.
+- **Images** go in `src/assets/images/`. `src/test/bookingData.test.ts` checks that every referenced image exists.
+- **Secrets.** `.env.example` documents `GEMINI_API_KEY` and `APP_URL`. Never commit a real `.env`.
+
+## Tests
+
+- Add or update a test in `src/test/` for every behaviour change. The suites are organised by data helpers, app regression and edge cases.
+- The unit tests run in jsdom and cannot see layout. For UI changes, also run the screenshot script (below) and look at the images.
+
+## Screenshots
+
+Reference screenshots live in `demo/screenshots/{mobile,tablet,desktop}/` and are linked from `README.md`. After a UI change, regenerate them:
+
+```bash
+npm run build
+npx vite preview --port 4173 --strictPort --host 127.0.0.1 &
+python scripts/capture_screenshots.py
+```
+
+Keep the file names stable so links in `README.md` and `docs/user-flows.md` keep working. If you add a screen, add it to the script, `demo/screenshots/README.md` and `docs/user-flows.md`.
+
+## Docs to keep in step
+
+- New screen or flow: `README.md`, `docs/user-flows.md`, `docs/architecture.md`
+- Bug found or fixed: `docs/issues.md`
+- New command or tool: this file and `docs/testing.md`
