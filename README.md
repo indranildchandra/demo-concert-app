@@ -4,7 +4,7 @@
 
 ## Project References
 
-- **Google AI Studio Project:** [https://ai.studio/apps/d0d1ce51-a6cd-49b3-bd94-b9c9d11abf99](https://ai.studio/apps/d0d1ce51-a6cd-49b3-bd94-b9c9d11abf99)
+- **Google AI Studio Project:** [https://ai.studio/apps/d0d1ce51-a6cd-49b3-bd94-b9c9d11abf99?fullscreenApplet=true](https://ai.studio/apps/d0d1ce51-a6cd-49b3-bd94-b9c9d11abf99?fullscreenApplet=true)
 - **Stitch Design Project:** [https://stitch.google.com/projects/747670333790819567](https://stitch.google.com/projects/747670333790819567)
 - **Design Export Artifacts:** `design/Squad_Booking___Split-Pay.html` and `design/prompt.txt`
 
