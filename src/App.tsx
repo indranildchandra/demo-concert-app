@@ -38,11 +38,67 @@ import { CityPickerSheet } from './components/CityPickerSheet';
 
 const VALID_VIEWS: AppView[] = ['home', 'concert', 'split', 'pass'];
 const CITY_STORAGE_KEY = 'thalam_selected_city';
+const BOOKED_PASS_STORAGE_KEY = 'thalam_booked_pass';
 
 function getViewFromHash(): AppView {
   if (typeof window === 'undefined') return 'home';
   const raw = window.location.hash.replace(/^#/, '') as AppView;
   return VALID_VIEWS.includes(raw) ? raw : 'home';
+}
+
+function getInitialBookedPass(): BookedPassState | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(BOOKED_PASS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<BookedPassState> | null;
+    if (!parsed || typeof parsed !== 'object') return null;
+
+    const event = CONCERT_CATALOG.find((e) => e.id === parsed.eventId);
+    if (!event) return null;
+    const tierValid = event.tiers.some((t) => t.id === parsed.tierId);
+    if (!tierValid) return null;
+    if (
+      typeof parsed.ticketCount !== 'number' ||
+      !Number.isInteger(parsed.ticketCount) ||
+      parsed.ticketCount < 1 ||
+      parsed.ticketCount > 8
+    ) {
+      return null;
+    }
+    if (!Array.isArray(parsed.members) || parsed.members.length === 0) {
+      return null;
+    }
+    const membersValid = parsed.members.every(
+      (m) =>
+        m &&
+        typeof m.id === 'string' &&
+        typeof m.name === 'string' &&
+        typeof m.handle === 'string' &&
+        typeof m.paid === 'boolean' &&
+        typeof m.isSelf === 'boolean'
+    );
+    if (!membersValid) return null;
+    if (!parsed.shares || typeof parsed.shares !== 'object') return null;
+    if (parsed.splitMode !== 'equal' && parsed.splitMode !== 'custom') return null;
+    if (
+      parsed.selectedUpi !== 'GPay' &&
+      parsed.selectedUpi !== 'PhonePe' &&
+      parsed.selectedUpi !== 'Paytm'
+    ) {
+      return null;
+    }
+    if (
+      typeof parsed.paidMethodLabel !== 'string' ||
+      typeof parsed.bookingRef !== 'string'
+    ) {
+      return null;
+    }
+
+    return parsed as BookedPassState;
+  } catch {
+    return null;
+  }
 }
 
 function getInitialCityId(): string {
@@ -71,7 +127,18 @@ export default function App() {
   const [splitBackTarget, setSplitBackTarget] = useState<'home' | 'concert'>('concert');
   const [passBackTarget, setPassBackTarget] = useState<'home' | 'split'>('split');
 
+  const [bookedPass, setBookedPass] = useState<BookedPassState | null>(() =>
+    getInitialBookedPass()
+  );
+  const initialPendingBookedPass =
+    bookedPass && !bookedPass.members.every((m) => m.isSelf || m.paid)
+      ? bookedPass
+      : null;
+
   const [selectedEventId, setSelectedEventId] = useState<string>(() => {
+    if (getViewFromHash() === 'split' && initialPendingBookedPass) {
+      return initialPendingBookedPass.eventId;
+    }
     const cityId = getInitialCityId();
     if (cityId !== 'all') {
       const cityMatch = CONCERT_CATALOG.find((e) => e.cityId === cityId);
@@ -83,16 +150,37 @@ export default function App() {
   const selectedEvent =
     CONCERT_CATALOG.find((e) => e.id === selectedEventId) ?? CONCERT_CATALOG[0];
 
-  const [selectedTierId, setSelectedTierId] = useState<string>(
-    selectedEvent.tiers[0].id
+  const [selectedTierId, setSelectedTierId] = useState<string>(() => {
+    if (getViewFromHash() === 'split' && initialPendingBookedPass) {
+      return initialPendingBookedPass.tierId;
+    }
+    return selectedEvent.tiers[0].id;
+  });
+  const [ticketCount, setTicketCount] = useState<number>(() =>
+    getViewFromHash() === 'split' && initialPendingBookedPass
+      ? initialPendingBookedPass.ticketCount
+      : 4
   );
-  const [ticketCount, setTicketCount] = useState<number>(4);
-  const [members, setMembers] = useState<SquadMember[]>(INITIAL_SQUAD_MEMBERS);
-  const [splitMode, setSplitMode] = useState<SplitMode>('equal');
-  const [selectedUpi, setSelectedUpi] = useState<UpiAppId>('GPay');
+  const [members, setMembers] = useState<SquadMember[]>(() =>
+    getViewFromHash() === 'split' && initialPendingBookedPass
+      ? initialPendingBookedPass.members
+      : INITIAL_SQUAD_MEMBERS
+  );
+  const [splitMode, setSplitMode] = useState<SplitMode>(() =>
+    getViewFromHash() === 'split' && initialPendingBookedPass
+      ? initialPendingBookedPass.splitMode
+      : 'equal'
+  );
+  const [selectedUpi, setSelectedUpi] = useState<UpiAppId>(() =>
+    getViewFromHash() === 'split' && initialPendingBookedPass
+      ? initialPendingBookedPass.selectedUpi
+      : 'GPay'
+  );
   const [useCustomUpi, setUseCustomUpi] = useState<boolean>(false);
   const [customUpiId, setCustomUpiId] = useState<string>('');
-  const [confirmedPaymentLabel, setConfirmedPaymentLabel] = useState<string>('GPay');
+  const [confirmedPaymentLabel, setConfirmedPaymentLabel] = useState<string>(() =>
+    initialPendingBookedPass ? initialPendingBookedPass.paidMethodLabel : 'GPay'
+  );
   const [countdownSeconds, setCountdownSeconds] = useState<number>(15 * 60);
   const [isAddFriendOpen, setIsAddFriendOpen] = useState<boolean>(false);
   const [removedMember, setRemovedMember] = useState<SquadMember | null>(null);
@@ -101,8 +189,9 @@ export default function App() {
   );
   const hasActiveHoldRef = useRef<boolean>(hasActiveHold);
   hasActiveHoldRef.current = hasActiveHold;
-  const [hasBookedPass, setHasBookedPass] = useState<boolean>(false);
-  const [bookedPass, setBookedPass] = useState<BookedPassState | null>(null);
+  const [hasBookedPass, setHasBookedPass] = useState<boolean>(() =>
+    Boolean(getViewFromHash() === 'split' && initialPendingBookedPass)
+  );
   const [isDark, setIsDark] = useState<boolean>(false);
 
   const selectedTier =
@@ -177,6 +266,23 @@ export default function App() {
       root.classList.remove('dark');
     }
   }, [isDark]);
+
+  // Persist confirmed/in-progress bookedPass snapshot across page reloads
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      if (bookedPass) {
+        window.localStorage.setItem(
+          BOOKED_PASS_STORAGE_KEY,
+          JSON.stringify(bookedPass)
+        );
+      } else {
+        window.localStorage.removeItem(BOOKED_PASS_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage access restrictions
+    }
+  }, [bookedPass]);
 
   const isBookedPassAllPaid = Boolean(
     bookedPass && bookedPass.members.every((m) => m.isSelf || m.paid)

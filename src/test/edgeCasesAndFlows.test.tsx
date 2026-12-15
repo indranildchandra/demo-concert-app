@@ -295,6 +295,9 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     expect(screen.getByRole('status')).toHaveTextContent(
       /5 passes for 4 people: 1 pass is unassigned/i
     );
+    expect(
+      screen.getByRole('status').firstElementChild?.className
+    ).toContain('min-w-[240px]');
     expect(screen.getByRole('button', { name: 'Adjust passes' })).toBeInTheDocument();
 
     // Add 2 friends so squad (6) > passes (5)
@@ -401,6 +404,13 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     const copyBtn = screen.getAllByRole('button', { name: 'Copy Link' })[0];
     expect((copyBtn.parentElement as HTMLElement).className).toContain('flex-wrap');
     expect((copyBtn.parentElement as HTMLElement).className).not.toContain('shrink-0');
+
+    // QR pass card title wraps instead of truncating at tablet width (ISSUE-08)
+    const qrPassHeading = screen.getByRole('heading', {
+      name: /Hanumankind · Kochi Pit/i,
+    });
+    expect(qrPassHeading.className).toContain('line-clamp-2');
+    expect(qrPassHeading.className).not.toContain('truncate');
   });
 
   it('locks background scroll in modals, aligns custom-split rows, limits theme switch to Home, and locks settled squad edits', async () => {
@@ -547,5 +557,36 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
       vi.advanceTimersByTime(5000);
     });
     expect(screen.getByText('14:55')).toBeInTheDocument();
+  });
+
+  it('persists bookedPass to localStorage across page reloads and ignores corrupt storage (ISSUE-05)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const firstRender = render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /Split 4-Way/i }));
+    await user.click(screen.getByRole('button', { name: 'PhonePe' }));
+    await user.click(
+      screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0]
+    );
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
+    expect(screen.getByText('THLM-KOC-4X-SQU')).toBeInTheDocument();
+    expect(window.localStorage.getItem('thalam_booked_pass')).toBeTruthy();
+
+    // Unmount and simulate full page reload directly on #pass
+    firstRender.unmount();
+    window.location.hash = '#pass';
+    const reloaded = render(<App />);
+    expect(screen.getByText('THLM-KOC-4X-SQU')).toBeInTheDocument();
+    expect(screen.getByText('Paid via PhonePe')).toBeInTheDocument();
+
+    // Corrupt localStorage fails closed without crashing
+    reloaded.unmount();
+    window.localStorage.setItem('thalam_booked_pass', '{bad-json');
+    window.location.hash = '#pass';
+    render(<App />);
+    expect(screen.getByText('No Squad Passes Yet')).toBeInTheDocument();
   });
 });

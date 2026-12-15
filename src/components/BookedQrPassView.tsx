@@ -338,7 +338,7 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
                   <p className="font-mono text-[11px] font-semibold text-light-primary dark:text-dark-primary uppercase tracking-wider">
                     {bookingRef}
                   </p>
-                  <h1 className="font-headline text-[18px] leading-[22px] font-bold truncate mt-0.5">
+                  <h1 className="font-headline text-[18px] leading-[22px] font-bold line-clamp-2 mt-0.5">
                     {event.title}
                   </h1>
                   <p className="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">

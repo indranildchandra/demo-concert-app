@@ -23,47 +23,7 @@ Result: no overlapping elements, no controls hidden under fixed bars, no console
 
 The overlap check now runs every time the screenshots are regenerated, so a layout regression fails the script.
 
----
-
-## ISSUE-05: A booked pass is lost on page reload
-
-- **Severity:** Low (demo limitation)
-- **Screen:** My Passes (`#pass`)
-
-**Steps**
-
-1. Complete a booking so the QR pass shows.
-2. Reload the page.
-
-**Actual:** "No Squad Passes Yet". Only the selected city is persisted (`localStorage` key `thalam_selected_city`). The booked pass snapshot (`bookedPass`), hold, squad and split live in React state in `src/App.tsx`.
-
-**Expected:** Persist `bookedPass` to `localStorage` so My Passes survives a refresh, or say in the UI that passes are not saved in this demo.
-
----
-
-## ISSUE-08: Pass title truncates on the QR pass card at tablet width
-
-- **Severity:** Low (cosmetic)
-- **Screen:** Booked QR Pass, pass card header
-- **Viewport:** Tablet (820px). Mobile and desktop show the full title.
-- **Evidence:** `demo/screenshots/tablet/11-booked-qr-pass.webp`
-
-**Actual:** "Hanumankind · Kochi Pit" renders as "Hanumankind · Kochi ...". The pass card sits in the narrow left column (`md:col-span-5`) next to the artwork thumbnail, and the title is single-line with `truncate`.
-
-**Expected:** The full gig name is readable on the gate pass. Allow the title to wrap to two lines (`line-clamp-2` instead of `truncate`), or stack the thumbnail above the title between `md` and `lg`.
-
----
-
-## ISSUE-09: Pass/squad mismatch warning wraps into a narrow column on mobile
-
-- **Severity:** Low (cosmetic)
-- **Screen:** Split with Squad, mismatch warning ("5 passes for 4 people: 1 pass is unassigned...")
-- **Viewport:** Mobile (390px)
-- **Evidence:** `demo/screenshots/mobile/08-squad-split-equal.webp`
-
-**Actual:** The message and the two buttons (`Add friend`, `Adjust passes`) share one row, so the message wraps to five short lines in about 40 percent of the width. It is readable and nothing overlaps, but it is the tallest element above the squad list.
-
-**Expected:** The row already uses `flex-wrap`, but the message block is `flex-1 min-w-0`, so it shrinks instead of pushing the buttons to a new line. Giving the message a minimum width (for example `min-w-[220px]`) or `basis-full sm:basis-auto` moves the buttons under it on mobile and lets the message use the full width.
+No open user-facing issues remain.
 
 ---
 

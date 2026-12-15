@@ -15,7 +15,7 @@ Test files:
 
 - `src/test/bookingData.test.ts`: catalog integrity (6 cities, unique IDs, valid image assets), nearest-city mapping, equal-split rounding, INR and countdown formatting
 - `src/test/appRegression.test.tsx`: default state, city switching, GPS success, failure and stale callbacks, My Passes empty state, hold lifecycle, custom split resets, add/remove/Undo, UPI validation, timer expiry and Re-hold, popstate history, theme toggle
-- `src/test/edgeCasesAndFlows.test.tsx`: search and genre empty states, missing geolocation, non-featured gigs and the 1 to 8 pass bounds, Add Friend validation, pass preservation across cities, back navigation, broken image fallback, timer not ticking before a hold, 15:00 deep-link timer, unassigned pass warning, post-pay back guard, modal scroll locking, custom-split row alignment, home-only theme toggle, and read-only lock when all squad shares settle
+- `src/test/edgeCasesAndFlows.test.tsx`: search and genre empty states, missing geolocation, non-featured gigs and the 1 to 8 pass bounds, Add Friend validation, pass preservation across cities, back navigation, broken image fallback, timer not ticking before a hold, 15:00 deep-link timer, unassigned pass warning (including responsive wrapping), post-pay back guard, modal scroll locking, custom-split row alignment, home-only theme toggle, settled squad Split Pay reset, two-line QR pass card title, and `localStorage` pass persistence across reloads
 - `src/test/setup.ts`: jest-dom matchers, a `window.scrollTo` stub, and per-test cleanup of localStorage, URL hash and theme
 
 These tests run in jsdom, so they cannot see layout. The screenshot run below covers that.

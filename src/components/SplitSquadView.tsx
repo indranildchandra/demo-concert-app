@@ -245,7 +245,7 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
                 role="status"
                 className="rounded-[14px] bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-3 flex flex-wrap items-center justify-between gap-2.5"
               >
-                <div className="flex items-start gap-2 min-w-0 flex-1">
+                <div className="flex items-start gap-2 min-w-[240px] flex-1">
                   <AlertTriangle
                     className="w-4 h-4 text-warning mt-0.5 shrink-0"
                     aria-hidden="true"
