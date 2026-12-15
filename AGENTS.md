@@ -27,7 +27,9 @@ bun run check    # lint + test + build. Must pass before you commit.
 
 This repo is synced from a Google AI Studio project, so commits land from AI Studio as well as from local work. Before you start, pull the latest `main`. Keep changes small and in focused commits so they merge cleanly with AI Studio edits.
 
-**Lockfile:** whenever `package.json` dependencies change, run `bun install` and commit the updated `bun.lock` in the same commit. CI installs with `--frozen-lockfile` and fails if the two disagree. This has broken CI before when an AI Studio sync restored an older `bun.lock`.
+**Lockfile:** whenever `package.json` dependencies change, run `bun install` and commit the updated `bun.lock` in the same commit. CI installs with `--frozen-lockfile` and fails if the two disagree. This has broken CI twice when an AI Studio sync restored an older `bun.lock`.
+
+**esbuild:** keep `esbuild` at `^0.28.0` in both `package.json` and `bun.lock`. Vite 8.4 requires `esbuild ^0.27 || ^0.28`, so 0.25 breaks `npm install`, and a lockfile on 0.25 against `package.json` on 0.28 fails the frozen install in CI. If a build problem seems to need a different esbuild version, change `package.json` and `bun.lock` together and run `bun run check`.
 
 ## Rules
 

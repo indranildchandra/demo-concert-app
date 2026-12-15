@@ -2,7 +2,7 @@
 
 Open issues only. When an issue is fixed, delete its entry here. Do not mark it fixed or keep a resolved section; git history and the PR that closed it are the record.
 
-Last full check: 10 Dec 2026, against `main` at `2a6a5a0` plus the lockfile fix. Production build (`vite preview`) in Chromium via `scripts/capture_screenshots.py` at:
+Last full check: 16 Dec 2026, against `main` at `792e6de` plus the lockfile fix. Production build (`vite preview`) in Chromium via `scripts/capture_screenshots.py` at:
 
 - Mobile: 390 x 844 at 2x
 - Tablet: 820 x 1180 at 2x
@@ -13,7 +13,7 @@ Last full check: 10 Dec 2026, against `main` at `2a6a5a0` plus the lockfile fix.
 Every screen and state below was audited at the top, middle and bottom of the page on all three sizes. The check looks for any two visible text or control elements overlapping within the same layer (page, fixed bar, or dialog), and for controls hidden under the fixed header or bottom tab bar at the start or end of the page.
 
 - Home (light and dark), city picker, city switch, genre filter, empty search
-- My Passes with no booking
+- My Passes with no booking, and a booked pass surviving a page reload
 - Concert detail and pass selection
 - Split with Squad: pass/squad mismatch warning, add friend sheet, equal split, custom split
 - QR pass with friends pending, QR pass with all shares settled
@@ -23,9 +23,9 @@ Result: no overlapping elements, no controls hidden under fixed bars, no console
 
 The overlap check now runs every time the screenshots are regenerated, so a layout regression fails the script.
 
-No open user-facing issues remain.
+## Open issues
 
----
+No open user-facing issues.
 
 ## Housekeeping (not user-facing)
 
