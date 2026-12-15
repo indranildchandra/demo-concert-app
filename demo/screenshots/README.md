@@ -25,4 +25,4 @@ Every folder has the same fourteen screens:
 
 Full-page images are captured by resizing the viewport to the page height, not with Playwright's stitched full-page mode, so the fixed tab bar sits at the bottom where it belongs.
 
-Captured on 10 Dec 2026 from `main` at `2a6a5a0`. Open issues are in `docs/issues.md`.
+Captured on 16 Dec 2026 from `main` at `792e6de`. Open issues are in `docs/issues.md`.
