@@ -2,7 +2,7 @@
 
 Open issues only. When an issue is fixed, delete its entry here. Do not mark it fixed or keep a resolved section; git history and the PR that closed it are the record.
 
-Last full check: 16 Dec 2026, against `main` at `792e6de` plus the lockfile fix. Production build (`vite preview`) in Chromium via `scripts/capture_screenshots.py` at:
+Last full check: 21 Dec 2026, against `main` at `1c876b4`. Overlap and `axe-core` (critical and serious) checks passed on every captured screen. Production build (`vite preview`) in Chromium via `scripts/capture_screenshots.py` at:
 
 - Mobile: 390 x 844 at 2x
 - Tablet: 820 x 1180 at 2x
@@ -30,7 +30,6 @@ No open user-facing issues.
 ## Pending enhancements
 
 - **Real QR code encoding (ISO/IEC 18004):** `BookedQrPassView.tsx` currently renders a deterministic visual hash matrix labeled as a preview (`not scannable`). Replace `buildQrPattern` with a real QR code encoder (encoding the demo booking payload) if real phone scanning is needed.
-- **Regenerate `demo/screenshots/`:** Re-run `scripts/capture_screenshots.py` (locally with Playwright or via the CI `visual-check` job) so reference screenshots reflect the latest demo disclaimers, QR preview caption, solo/custom split labels, and `axe-core` audit pass.
 
 ## Housekeeping (not user-facing)
 
