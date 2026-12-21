@@ -1,15 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
+  CheckCircle2,
+  ChevronRight,
+  Loader2,
+  RotateCcw,
   UserPlus,
   X,
-  RotateCcw,
-  ChevronRight,
-  CheckCircle2,
-  Loader2,
-  AlertTriangle,
 } from 'lucide-react';
-import {
+import type React from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { formatCountdown, formatINR } from '../data/bookingData';
+import type {
   AvatarTone,
   ConcertEvent,
   PassTier,
@@ -17,7 +19,6 @@ import {
   SquadMember,
   UpiAppId,
 } from '../types';
-import { formatCountdown, formatINR } from '../data/bookingData';
 
 interface SplitSquadViewProps {
   event: ConcertEvent;
@@ -51,8 +52,7 @@ interface SplitSquadViewProps {
 }
 
 const AVATAR_TONE_CLASSES: Record<AvatarTone, string> = {
-  primary:
-    'bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary',
+  primary: 'bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary',
   secondary:
     'bg-light-secondary text-light-on-secondary dark:bg-dark-secondary dark:text-dark-on-secondary',
   tertiary:
@@ -113,14 +113,21 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
   const selfMember = members.find((m) => m.isSelf) ?? members[0];
   const selfShare = selfMember ? (shares[selfMember.id] ?? 0) : 0;
 
-  const assignedTotal = members.reduce(
-    (sum, m) => sum + (shares[m.id] ?? 0),
-    0
-  );
+  const assignedTotal = members.reduce((sum, m) => sum + (shares[m.id] ?? 0), 0);
   const splitDelta = totalAmount - assignedTotal;
   const isSplitBalanced = splitDelta === 0;
-  const allSquadPaid =
-    hasBookedPass && members.every((m) => m.isSelf || m.paid);
+  const allSquadPaid = hasBookedPass && members.every((m) => m.isSelf || m.paid);
+  const shareSummaryLabel = hasBookedPass
+    ? `Paid via ${paidMethodLabel}`
+    : members.length === 1
+      ? 'Your pass total'
+      : splitMode === 'custom'
+        ? 'Your custom share'
+        : `Your 1/${members.length} share`;
+  const payCtaLabel =
+    members.length === 1
+      ? `Pay ${formatINR(selfShare)} & Lock Pass`
+      : `Pay ${formatINR(selfShare)} & Send Links`;
 
   const handlePayClick = () => {
     if (countdownSeconds <= 0) {
@@ -128,9 +135,7 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
       return;
     }
     if (splitMode === 'custom' && members.length > 1 && !isSplitBalanced) {
-      setUpiError(
-        `Adjust custom shares so the split equals ${formatINR(totalAmount)}.`
-      );
+      setUpiError(`Adjust custom shares so the split equals ${formatINR(totalAmount)}.`);
       return;
     }
     if (useCustomUpi) {
@@ -158,11 +163,7 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
           <button
             type="button"
             onClick={onBack}
-            aria-label={
-              backTarget === 'home'
-                ? 'Back to gig discovery'
-                : 'Back to pass selection'
-            }
+            aria-label={backTarget === 'home' ? 'Back to gig discovery' : 'Back to pass selection'}
             className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-on-surface dark:hover:border-dark-primary transition-colors shrink-0"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -174,17 +175,15 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
 
           {hasBookedPass ? (
             <span
-              aria-label={
-                allSquadPaid
-                  ? 'All squad shares paid'
-                  : 'Booking payment confirmed'
-              }
+              role="status"
+              aria-label={allSquadPaid ? 'All squad shares paid' : 'Booking payment confirmed'}
               className="font-mono text-[12px] leading-[16px] font-medium px-2.5 py-1 rounded-full bg-[#DCFCE7] text-success shrink-0"
             >
               {allSquadPaid ? 'All Paid' : 'Paid'}
             </span>
           ) : countdownSeconds > 0 ? (
             <span
+              role="timer"
               aria-label={`Hold timer ${formatCountdown(countdownSeconds)} remaining`}
               className="font-mono text-[12px] leading-[16px] font-medium px-2.5 py-1 rounded-full bg-light-surface-variant dark:bg-dark-surface-variant text-light-primary dark:text-dark-primary tabular-nums shrink-0"
             >
@@ -302,8 +301,7 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
               {/* Split Mode Segmented Control */}
               {!allSquadPaid && members.length > 1 && (
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div
-                    role="group"
+                  <fieldset
                     aria-label="Split calculation mode"
                     className="inline-flex items-center gap-1 p-1 rounded-[12px] bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant"
                   >
@@ -329,21 +327,19 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
                     >
                       Custom amounts
                     </button>
-                  </div>
+                  </fieldset>
 
                   {splitMode === 'custom' && (
                     <span
                       className={`font-mono text-[12px] font-medium tabular-nums ${
-                        isSplitBalanced
-                          ? 'text-success'
-                          : 'text-light-error dark:text-dark-error'
+                        isSplitBalanced ? 'text-success' : 'text-light-error dark:text-dark-error'
                       }`}
                     >
                       {isSplitBalanced
                         ? 'Balanced'
                         : splitDelta > 0
-                        ? `${formatINR(splitDelta)} left`
-                        : `${formatINR(Math.abs(splitDelta))} over`}
+                          ? `${formatINR(splitDelta)} left`
+                          : `${formatINR(Math.abs(splitDelta))} over`}
                     </span>
                   )}
                 </div>
@@ -422,10 +418,7 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
                                   return;
                                 }
                                 const parsed = Math.max(0, parseInt(raw, 10));
-                                onChangeCustomAmount(
-                                  member.id,
-                                  Number.isNaN(parsed) ? 0 : parsed
-                                );
+                                onChangeCustomAmount(member.id, Number.isNaN(parsed) ? 0 : parsed);
                               }}
                               className="w-16 bg-transparent font-mono text-[14px] font-semibold text-light-on-surface dark:text-dark-on-surface text-right tabular-nums focus:outline-none"
                             />
@@ -542,7 +535,8 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
                   </div>
 
                   <p className="font-body text-[14px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
-                    Passes lock for 15 mins while your squad taps their WhatsApp UPI link.
+                    Demo checkout: passes lock for 15 mins with simulated UPI payment. No money is
+                    charged.
                   </p>
 
                   {upiError && (
@@ -560,7 +554,7 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
               <div className="hidden md:flex flex-col gap-3 pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant">
                 <div className="flex items-baseline justify-between">
                   <span className="font-label text-[13px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    {hasBookedPass ? `Paid via ${paidMethodLabel}` : `Your 1/${members.length} share`}
+                    {shareSummaryLabel}
                   </span>
                   <span className="font-mono text-[20px] font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums">
                     {formatINR(selfShare)}
@@ -585,14 +579,10 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
                     {isPaying ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>
-                          Opening {useCustomUpi ? 'UPI' : selectedUpi}...
-                        </span>
+                        <span>Opening {useCustomUpi ? 'UPI' : selectedUpi}...</span>
                       </>
                     ) : (
-                      <>
-                        <span>Pay {formatINR(selfShare)} &amp; Send Links</span>
-                      </>
+                      <span>{payCtaLabel}</span>
                     )}
                   </button>
                 )}
@@ -624,7 +614,7 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
             {formatINR(selfShare)}
           </span>
           <span className="font-label text-[12px] leading-[16px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums truncate">
-            {hasBookedPass ? `Paid via ${paidMethodLabel}` : `Your 1/${members.length} share`}
+            {shareSummaryLabel}
           </span>
         </div>
 
@@ -649,7 +639,7 @@ export const SplitSquadView: React.FC<SplitSquadViewProps> = ({
                 <span>Opening {useCustomUpi ? 'UPI' : selectedUpi}...</span>
               </>
             ) : (
-              <span>Pay {formatINR(selfShare)} &amp; Send Links</span>
+              <span>{payCtaLabel}</span>
             )}
           </button>
         )}

@@ -1,15 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  X,
-  Search,
-  MapPin,
-  LocateFixed,
-  Check,
-  Loader2,
-  Globe,
-} from 'lucide-react';
-import { CityInfo, ConcertEvent } from '../types';
+import { Check, Globe, Loader2, LocateFixed, MapPin, Search, X } from 'lucide-react';
+import type React from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { findNearestCity } from '../data/bookingData';
+import { useModalDialog } from '../hooks/useModalDialog';
+import type { CityInfo, ConcertEvent } from '../types';
 
 interface CityPickerSheetProps {
   isOpen: boolean;
@@ -33,35 +27,17 @@ export const CityPickerSheet: React.FC<CityPickerSheetProps> = ({
   const [locationMessage, setLocationMessage] = useState('');
   const isOpenRef = useRef(isOpen);
   isOpenRef.current = isOpen;
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useModalDialog(isOpen, panelRef, onClose);
 
   useEffect(() => {
     if (!isOpen) {
       setQuery('');
       setIsLocating(false);
       setLocationMessage('');
-      return;
     }
-
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevBodyOverscroll = document.body.style.overscrollBehavior;
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
-    document.body.style.overscrollBehavior = 'none';
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.documentElement.style.overflow = prevHtmlOverflow;
-      document.body.style.overflow = prevBodyOverflow;
-      document.body.style.overscrollBehavior = prevBodyOverscroll;
-    };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   const filteredCities = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -70,19 +46,18 @@ export const CityPickerSheet: React.FC<CityPickerSheetProps> = ({
       (c) =>
         c.name.toLowerCase().includes(q) ||
         c.state.toLowerCase().includes(q) ||
-        c.tagline.toLowerCase().includes(q)
+        c.tagline.toLowerCase().includes(q),
     );
   }, [cities, query]);
 
   if (!isOpen) return null;
 
-  const getCityShowCount = (cityId: string) =>
-    events.filter((e) => e.cityId === cityId).length;
+  const getCityShowCount = (cityId: string) => events.filter((e) => e.cityId === cityId).length;
 
   const handleDetectLocation = () => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       setLocationMessage(
-        'Location detection is unavailable in this browser. Pick your city below.'
+        'Location detection is unavailable in this browser. Pick your city below.',
       );
       return;
     }
@@ -92,10 +67,7 @@ export const CityPickerSheet: React.FC<CityPickerSheetProps> = ({
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         if (!isOpenRef.current) return;
-        const nearest = findNearestCity(
-          pos.coords.latitude,
-          pos.coords.longitude
-        );
+        const nearest = findNearestCity(pos.coords.latitude, pos.coords.longitude);
         setIsLocating(false);
         onSelectCity(nearest.id);
         onClose();
@@ -103,11 +75,9 @@ export const CityPickerSheet: React.FC<CityPickerSheetProps> = ({
       () => {
         if (!isOpenRef.current) return;
         setIsLocating(false);
-        setLocationMessage(
-          'Location access was declined. Select your city manually below.'
-        );
+        setLocationMessage('Location access was declined. Select your city manually below.');
       },
-      { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
+      { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 },
     );
   };
 
@@ -117,21 +87,24 @@ export const CityPickerSheet: React.FC<CityPickerSheetProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="city-picker-title"
-      onClick={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') onClose();
+      }}
     >
       <div
-        className="w-full max-w-[460px] md:max-w-lg max-h-[85vh] flex flex-col bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface rounded-t-[24px] md:rounded-[20px] border-t md:border border-light-on-surface dark:border-dark-outline-variant p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-xl"
-        onClick={(e) => e.stopPropagation()}
+        ref={panelRef}
+        tabIndex={-1}
+        className="w-full max-w-[460px] md:max-w-lg max-h-[85vh] flex flex-col bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface rounded-t-[24px] md:rounded-[20px] border-t md:border border-light-on-surface dark:border-dark-outline-variant p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-xl focus:outline-none"
       >
         <div className="w-10 h-1 bg-light-outline-variant dark:bg-dark-outline-variant rounded-full mx-auto mb-4 md:hidden shrink-0" />
 
         {/* Header */}
         <div className="flex items-center justify-between gap-3 mb-3 shrink-0">
           <div>
-            <h2
-              id="city-picker-title"
-              className="font-headline text-[20px] leading-6 font-bold"
-            >
+            <h2 id="city-picker-title" className="font-headline text-[20px] leading-6 font-bold">
               Pick Your City
             </h2>
             <p className="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">
@@ -187,9 +160,7 @@ export const CityPickerSheet: React.FC<CityPickerSheetProps> = ({
             ) : (
               <LocateFixed className="w-4 h-4 shrink-0" />
             )}
-            <span>
-              {isLocating ? 'Detecting nearest city...' : 'Use my current location'}
-            </span>
+            <span>{isLocating ? 'Detecting nearest city...' : 'Use my current location'}</span>
           </span>
           <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
             GPS
@@ -224,9 +195,7 @@ export const CityPickerSheet: React.FC<CityPickerSheetProps> = ({
               <div className="flex items-center gap-2.5">
                 <Globe className="w-4 h-4 text-light-primary dark:text-dark-primary shrink-0" />
                 <div className="text-left">
-                  <div className="font-label text-[14px] font-semibold">
-                    All Non-Metro Cities
-                  </div>
+                  <div className="font-label text-[14px] font-semibold">All Non-Metro Cities</div>
                   <div className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
                     Explore all {events.length} gigs across India
                   </div>
@@ -245,7 +214,8 @@ export const CityPickerSheet: React.FC<CityPickerSheetProps> = ({
 
             {filteredCities.length === 0 ? (
               <p className="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant py-6 text-center">
-                No cities match “{query}”. Try Kochi, Jaipur, Indore, Coimbatore, Chandigarh, or Mysuru.
+                No cities match “{query}”. Try Kochi, Jaipur, Indore, Coimbatore, Chandigarh, or
+                Mysuru.
               </p>
             ) : (
               <div className="grid grid-cols-2 gap-2.5">

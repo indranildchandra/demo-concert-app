@@ -1,26 +1,21 @@
-import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Search,
-  X,
-  Compass,
-  Users,
-  Ticket,
-  Sun,
-  Moon,
   ArrowRight,
-  Music2,
-  MapPin,
   Calendar,
   ChevronDown,
+  Compass,
+  MapPin,
+  Moon,
+  Music2,
+  Search,
+  Sun,
+  Ticket,
+  Users,
+  X,
 } from 'lucide-react';
-import {
-  AppView,
-  CityInfo,
-  ConcertEvent,
-  GigGenre,
-  PassTier,
-} from '../types';
+import type React from 'react';
+import { useMemo, useState } from 'react';
 import { formatCountdown, formatINR } from '../data/bookingData';
+import type { AppView, CityInfo, ConcertEvent, GigGenre, PassTier } from '../types';
 
 interface HomeDiscoveryViewProps {
   events: ConcertEvent[];
@@ -74,10 +69,12 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
   const [selectedGenre, setSelectedGenre] = useState<GigGenre>('All');
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
-  useEffect(() => {
+  const [prevCityId, setPrevCityId] = useState(selectedCityId);
+  if (prevCityId !== selectedCityId) {
+    setPrevCityId(selectedCityId);
     setSearchQuery('');
     setSelectedGenre('All');
-  }, [selectedCityId]);
+  }
 
   const selectedCity = cities.find((c) => c.id === selectedCityId);
   const cityLabel = selectedCity ? selectedCity.name : 'All Cities';
@@ -87,14 +84,12 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
     return events.filter((ev) => ev.cityId === selectedCityId);
   }, [events, selectedCityId]);
 
-  const featuredEvent =
-    cityEvents.find((e) => e.featured) ?? cityEvents[0] ?? events[0];
+  const featuredEvent = cityEvents.find((e) => e.featured) ?? cityEvents[0] ?? events[0];
 
   const filteredEvents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return cityEvents.filter((ev) => {
-      const matchesGenre =
-        selectedGenre === 'All' || ev.genre === selectedGenre;
+      const matchesGenre = selectedGenre === 'All' || ev.genre === selectedGenre;
       const matchesQuery =
         !q ||
         ev.title.toLowerCase().includes(q) ||
@@ -106,10 +101,7 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
     });
   }, [cityEvents, searchQuery, selectedGenre]);
 
-  const showHero =
-    selectedGenre === 'All' &&
-    searchQuery.trim() === '' &&
-    Boolean(featuredEvent);
+  const showHero = selectedGenre === 'All' && searchQuery.trim() === '' && Boolean(featuredEvent);
 
   const gridEvents = showHero
     ? filteredEvents.filter((ev) => ev.id !== featuredEvent.id)
@@ -119,8 +111,7 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
     setFailedImages((prev) => ({ ...prev, [id]: true }));
   };
 
-  const getLowestPrice = (ev: ConcertEvent) =>
-    Math.min(...ev.tiers.map((t) => t.pricePerPass));
+  const getLowestPrice = (ev: ConcertEvent) => Math.min(...ev.tiers.map((t) => t.pricePerPass));
 
   return (
     <div className="min-h-screen bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface flex flex-col">
@@ -210,8 +201,8 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
                 {hasBookedPass
                   ? 'View Active Pass'
                   : hasActiveHold
-                  ? 'Resume Squad Split'
-                  : 'Start Squad Split'}
+                    ? 'Resume Squad Split'
+                    : 'Start Squad Split'}
               </span>
             </button>
           </div>
@@ -220,7 +211,6 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
 
       {/* Main Content */}
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 md:px-6 pt-4 md:pt-7 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] md:pb-14 flex flex-col gap-5 md:gap-7">
-
         {/* Active Hold / Quick Resume Strip — only shown once a hold or pass is active */}
         {(hasActiveHold || hasBookedPass) && (
           <section
@@ -436,8 +426,8 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
                   ? 'More Shows Across India'
                   : `More in ${cityLabel}`
                 : selectedCityId === 'all'
-                ? 'Matching Gigs Across India'
-                : `Matching Gigs in ${cityLabel}`}
+                  ? 'Matching Gigs Across India'
+                  : `Matching Gigs in ${cityLabel}`}
             </h2>
             <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap shrink-0">
               {gridEvents.length} {gridEvents.length === 1 ? 'show' : 'shows'}
@@ -539,6 +529,11 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
             </div>
           )}
         </section>
+
+        <p className="font-body text-[12px] text-center text-light-on-surface-variant dark:text-dark-on-surface-variant pt-2">
+          Concept demo · Sample concert listings &amp; simulated UPI checkout. No real tickets or
+          payments.
+        </p>
       </main>
 
       {/* Mobile Native Bottom Tab Bar */}
@@ -554,9 +549,7 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
             className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-light-primary dark:text-dark-primary"
           >
             <Compass className="w-5 h-5" />
-            <span className="font-label text-[11px] font-semibold tracking-tight">
-              Discover
-            </span>
+            <span className="font-label text-[11px] font-semibold tracking-tight">Discover</span>
           </button>
 
           <button
@@ -565,9 +558,7 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
             className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant"
           >
             <Users className="w-5 h-5" />
-            <span className="font-label text-[11px] font-semibold tracking-tight">
-              Split Pay
-            </span>
+            <span className="font-label text-[11px] font-semibold tracking-tight">Split Pay</span>
           </button>
 
           <button
@@ -576,9 +567,7 @@ export const HomeDiscoveryView: React.FC<HomeDiscoveryViewProps> = ({
             className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant"
           >
             <Ticket className="w-5 h-5" />
-            <span className="font-label text-[11px] font-semibold tracking-tight">
-              My Passes
-            </span>
+            <span className="font-label text-[11px] font-semibold tracking-tight">My Passes</span>
           </button>
         </div>
       </nav>

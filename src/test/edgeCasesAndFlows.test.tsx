@@ -1,7 +1,13 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import axe from 'axe-core';
 import { describe, expect, it, vi } from 'vitest';
 import App from '../App';
+import { ErrorBoundary } from '../components/ErrorBoundary';
+
+function BrokenChild(): never {
+  throw new Error('Boom');
+}
 
 describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
   it('supports search, genre tabs, empty-state recovery, and wordmark filter reset', async () => {
@@ -32,19 +38,15 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
 
     // "Show All in Kochi" resets search & genre filters
     await user.click(screen.getByRole('button', { name: /Show All in Kochi/i }));
-    expect(
-      screen.getByRole('heading', { name: /Hanumankind · Kochi Pit/i })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Hanumankind · Kochi Pit/i })).toBeInTheDocument();
 
     // Apply genre filter, then click THALAM wordmark -> resets back to All Gigs hero
     await user.click(screen.getByRole('tab', { name: 'Indie & Folk' }));
     expect(
-      screen.queryByRole('heading', { name: /Hanumankind · Kochi Pit/i })
+      screen.queryByRole('heading', { name: /Hanumankind · Kochi Pit/i }),
     ).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'THALAM' }));
-    expect(
-      screen.getByRole('heading', { name: /Hanumankind · Kochi Pit/i })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Hanumankind · Kochi Pit/i })).toBeInTheDocument();
   });
 
   it('handles missing browser geolocation gracefully without crashing', async () => {
@@ -56,11 +58,9 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
 
     render(<App />);
     await user.click(screen.getByRole('button', { name: /Selected city Kochi/i }));
-    await user.click(
-      screen.getByRole('button', { name: /Use my current location/i })
-    );
+    await user.click(screen.getByRole('button', { name: /Use my current location/i }));
     expect(
-      screen.getByText(/Location detection is unavailable in this browser/i)
+      screen.getByText(/Location detection is unavailable in this browser/i),
     ).toBeInTheDocument();
   });
 
@@ -69,11 +69,9 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     render(<App />);
 
     // Click secondary card in Kochi grid
-    await user.click(
-      screen.getByRole('button', { name: /Thaikkudam Bridge · Harbour Live/i })
-    );
+    await user.click(screen.getByRole('button', { name: /Thaikkudam Bridge · Harbour Live/i }));
     expect(
-      screen.getByRole('heading', { name: /Thaikkudam Bridge · Harbour Live/i })
+      await screen.findByRole('heading', { name: /Thaikkudam Bridge · Harbour Live/i }),
     ).toBeInTheDocument();
     expect(screen.getByText('Squad Lawn Standing')).toBeInTheDocument();
     expect(screen.getByText('Stagefront Pit')).toBeInTheDocument();
@@ -102,7 +100,7 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     render(<App />);
 
     await user.click(screen.getByRole('button', { name: /Split 4-Way/i }));
-    await user.click(screen.getByRole('button', { name: 'Custom amounts' }));
+    await user.click(await screen.findByRole('button', { name: 'Custom amounts' }));
 
     // Self row reserves the same 44px trailing slot as friend remove buttons so inputs align uniformly
     const selfInput = screen.getByLabelText(/Custom share for Diya \(You\)/i);
@@ -137,7 +135,7 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     expect(screen.getByText('vikram@okaxis')).toBeInTheDocument();
     expect(screen.queryByText(/· UPI link/i)).not.toBeInTheDocument();
     expect(
-      (screen.getByLabelText('Custom share for Vikram Shenoy') as HTMLInputElement).value
+      (screen.getByLabelText('Custom share for Vikram Shenoy') as HTMLInputElement).value,
     ).toBe('');
 
     // Reopen AddFriendSheet and press Escape
@@ -165,7 +163,7 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
 
     // Book Kochi passes via PhonePe
     await user.click(screen.getByRole('button', { name: /Split 4-Way/i }));
-    await user.click(screen.getByRole('button', { name: 'PhonePe' }));
+    await user.click(await screen.findByRole('button', { name: 'PhonePe' }));
     const payButtons = screen.getAllByRole('button', {
       name: /Pay ₹449 & Send Links/i,
     });
@@ -177,7 +175,7 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
       vi.advanceTimersByTime(700);
     });
 
-    expect(screen.getByText('Paid via PhonePe')).toBeInTheDocument();
+    expect(await screen.findByText('Paid via PhonePe')).toBeInTheDocument();
 
     // Test Copy Link & WhatsApp fallback copy on Booked QR Pass
     await user.click(screen.getAllByRole('button', { name: 'Copy Link' })[0]);
@@ -197,25 +195,17 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     // Return to Discover & switch city to Jaipur -> confirmed Kochi pass remains accessible!
     await user.click(screen.getByRole('button', { name: 'Discover More Gigs' }));
     await user.click(screen.getByRole('button', { name: /Selected city Kochi/i }));
-    await user.click(
-      within(screen.getByRole('dialog')).getByRole('button', { name: /Jaipur/i })
-    );
-    expect(
-      screen.getByText(/Pass Confirmed · Squad Links Active/i)
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'View Active Pass' })
-    ).toBeInTheDocument();
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Jaipur/i }));
+    expect(screen.getByText(/Pass Confirmed · Squad Links Active/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'View Active Pass' })).toBeInTheDocument();
 
     // Picking a Jaipur concert resets the prior Kochi pass state for a fresh Jaipur booking
     await user.click(screen.getByRole('button', { name: /Pick Passes/i }));
-    await user.click(
-      screen.getAllByRole('button', { name: /Continue to Squad Split/i })[0]
-    );
+    await user.click(screen.getAllByRole('button', { name: /Continue to Squad Split/i })[0]);
     await user.click(screen.getByRole('button', { name: /All Jaipur Gigs/i }));
     expect(screen.getByText(/Squad Hold Active · 15:00 remaining/i)).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: /Seedhe Maut · Pink City Pit/i })
+      screen.getByRole('heading', { name: /Seedhe Maut · Pink City Pit/i }),
     ).toBeInTheDocument();
   });
 
@@ -230,31 +220,21 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
 
     // Home -> Split Pay tab -> Back arrow returns to Home (not Concert)
     await user.click(screen.getAllByRole('button', { name: 'Split Pay' })[0]);
-    await user.click(
-      screen.getByRole('button', { name: /Back to gig discovery/i })
-    );
-    expect(
-      screen.getByRole('heading', { name: /Hanumankind · Kochi Pit/i })
-    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Back to gig discovery/i }));
+    expect(screen.getByRole('heading', { name: /Hanumankind · Kochi Pit/i })).toBeInTheDocument();
 
     // Edit Squad from Pass returns cleanly and invalidates booked state on member removal
     await user.click(screen.getByRole('button', { name: /Resume Squad Split/i }));
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const fakeUser = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    await fakeUser.click(
-      screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0]
-    );
+    await fakeUser.click(screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0]);
     act(() => {
       vi.advanceTimersByTime(700);
     });
-    expect(screen.getByText('THLM-KOC-4X-SQU')).toBeInTheDocument();
+    expect(await screen.findByText('THLM-KOC-4X-SQU')).toBeInTheDocument();
 
-    await fakeUser.click(
-      screen.getByRole('button', { name: 'Edit Squad' })
-    );
-    await fakeUser.click(
-      screen.getByRole('button', { name: 'Remove Rohan Menon' })
-    );
+    await fakeUser.click(screen.getByRole('button', { name: 'Edit Squad' }));
+    await fakeUser.click(screen.getByRole('button', { name: 'Remove Rohan Menon' }));
     // Navigating to Home shows active hold (3 in squad), NOT confirmed pass
     await fakeUser.click(screen.getByRole('button', { name: /All Kochi Gigs/i }));
     expect(screen.getByText(/Squad Hold Active/i)).toBeInTheDocument();
@@ -288,16 +268,12 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     // Select 5 passes on Concert Detail while squad has 4 members
     await user.click(screen.getByRole('button', { name: /Pick Passes/i }));
     await user.click(screen.getByRole('button', { name: 'Increase pass count' }));
-    await user.click(
-      screen.getAllByRole('button', { name: /Continue to Squad Split/i })[0]
-    );
+    await user.click(screen.getAllByRole('button', { name: /Continue to Squad Split/i })[0]);
 
     expect(screen.getByRole('status')).toHaveTextContent(
-      /5 passes for 4 people: 1 pass is unassigned/i
+      /5 passes for 4 people: 1 pass is unassigned/i,
     );
-    expect(
-      screen.getByRole('status').firstElementChild?.className
-    ).toContain('min-w-[240px]');
+    expect(screen.getByRole('status').firstElementChild?.className).toContain('min-w-[240px]');
     expect(screen.getByRole('button', { name: 'Adjust passes' })).toBeInTheDocument();
 
     // Add 2 friends so squad (6) > passes (5)
@@ -307,7 +283,7 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     await user.click(screen.getByRole('button', { name: /Neha Thomas/i }));
 
     expect(screen.getByRole('status')).toHaveTextContent(
-      /5 passes for 6 people: add passes or remove a member so everyone has a ticket/i
+      /5 passes for 6 people: add passes or remove a member so everyone has a ticket/i,
     );
   });
 
@@ -317,9 +293,7 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     render(<App />);
 
     await user.click(screen.getByRole('button', { name: /Split 4-Way/i }));
-    await user.click(
-      screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0]
-    );
+    await user.click(screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0]);
     act(() => {
       vi.advanceTimersByTime(700);
     });
@@ -334,12 +308,10 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     expect(screen.getByText('Paid')).toBeInTheDocument();
     expect(screen.getByText(/Paid ₹449 via GPay/i)).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /Pay ₹449 & Send Links/i })
+      screen.queryByRole('button', { name: /Pay ₹449 & Send Links/i }),
     ).not.toBeInTheDocument();
 
-    await user.click(
-      screen.getAllByRole('button', { name: 'View Booked QR Pass' })[0]
-    );
+    await user.click(screen.getAllByRole('button', { name: 'View Booked QR Pass' })[0]);
     expect(screen.getByText('THLM-KOC-4X-SQU')).toBeInTheDocument();
   });
 
@@ -352,7 +324,7 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     const header = document.querySelector('header');
     expect(header?.className).toContain('z-20');
     expect(document.querySelector('main')?.className).toContain(
-      'pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]'
+      'pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]',
     );
 
     await user.click(screen.getByRole('button', { name: /Selected city Kochi/i }));
@@ -374,7 +346,7 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     // Enter split -> main clears sticky footer and AddFriendSheet panel supports vertical scroll while locking background
     await user.click(screen.getByRole('button', { name: /Split 4-Way/i }));
     expect(document.querySelector('main')?.className).toContain(
-      'pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))]'
+      'pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))]',
     );
     await user.click(screen.getByRole('button', { name: 'Add friend' }));
     const addDialog = screen.getByRole('dialog');
@@ -390,9 +362,7 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     expect(document.body.style.overflow).toBe('');
 
     // Complete booking -> settlement rows use flex-wrap and untruncated member names (ISSUE-01 & ISSUE-06)
-    await user.click(
-      screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0]
-    );
+    await user.click(screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0]);
     act(() => {
       vi.advanceTimersByTime(700);
     });
@@ -429,19 +399,17 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
 
     // 2. Theme toggle exists on Home, absent on Concert Detail, Split with Squad, and Booked QR Pass
     expect(
-      screen.getAllByRole('button', { name: /Switch to dark mode/i }).length
+      screen.getAllByRole('button', { name: /Switch to dark mode/i }).length,
     ).toBeGreaterThanOrEqual(1);
 
     await user.click(screen.getByRole('button', { name: /Pick Passes/i }));
     expect(
-      screen.queryByRole('button', { name: /Switch to (dark|light)/i })
+      screen.queryByRole('button', { name: /Switch to (dark|light)/i }),
     ).not.toBeInTheDocument();
 
-    await user.click(
-      screen.getAllByRole('button', { name: /Continue to Squad Split/i })[0]
-    );
+    await user.click(screen.getAllByRole('button', { name: /Continue to Squad Split/i })[0]);
     expect(
-      screen.queryByRole('button', { name: /Switch to (dark|light)/i })
+      screen.queryByRole('button', { name: /Switch to (dark|light)/i }),
     ).not.toBeInTheDocument();
 
     // 3. Custom amounts row alignment: self row matches 44px trailing slot of friend remove buttons
@@ -462,28 +430,22 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     // Restore 2-person squad for settlement check
     await user.click(screen.getByRole('button', { name: 'Undo' }));
     await user.click(screen.getByRole('button', { name: 'Equal split' }));
-    await user.click(
-      screen.getAllByRole('button', { name: /Pay ₹898 & Send Links/i })[0]
-    );
+    await user.click(screen.getAllByRole('button', { name: /Pay ₹898 & Send Links/i })[0]);
     act(() => {
       vi.advanceTimersByTime(700);
     });
 
     // Partially paid -> shows "Edit Squad" (never "Edit Squad or UPI App") and no theme switch
     expect(
-      screen.queryByRole('button', { name: /Switch to (dark|light)/i })
+      screen.queryByRole('button', { name: /Switch to (dark|light)/i }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit Squad' })).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: /UPI App/i })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /UPI App/i })).not.toBeInTheDocument();
 
     // 4. All members marked paid -> hides Edit Squad and locks Split Pay to read-only All Paid view
     await user.click(screen.getByRole('button', { name: 'Mark Paid' }));
     expect(screen.getByText('2/2 Paid')).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: /Edit Squad/i })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Edit Squad/i })).not.toBeInTheDocument();
 
     // Reverting friend to pending restores Edit Squad if needed
     await user.click(screen.getByRole('button', { name: 'Mark Pending' }));
@@ -494,11 +456,9 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     await user.click(screen.getAllByRole('button', { name: 'Split Pay' })[0]);
     expect(screen.getByText('Your Squad (4)')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add friend' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Change tier or pass count/i })).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: /Change tier or pass count/i })
-    ).toBeInTheDocument();
-    expect(
-      screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0]
+      screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0],
     ).toBeInTheDocument();
 
     // Confirmed QR pass remains accessible in My Passes
@@ -517,19 +477,16 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     await user.click(screen.getByRole('button', { name: /Pick Passes/i }));
     await user.click(screen.getByRole('button', { name: /Frontline Pit/i }));
     await user.click(screen.getByRole('button', { name: 'Decrease pass count' }));
-    await user.click(
-      screen.getAllByRole('button', { name: /Continue to Squad Split/i })[0]
-    );
+    await user.click(screen.getAllByRole('button', { name: /Continue to Squad Split/i })[0]);
 
     await user.click(screen.getByRole('button', { name: 'Remove Arjun Nair' }));
     await user.click(screen.getByRole('button', { name: 'Remove Meera Varma' }));
     await user.click(screen.getByRole('button', { name: 'Remove Rohan Menon' }));
     await user.click(screen.getByRole('button', { name: 'Paytm' }));
 
-    // Pay solo (3x ₹699 = ₹2,097) -> finishes immediately (1/1 Paid)
-    await user.click(
-      screen.getAllByRole('button', { name: /Pay ₹2,097 & Send Links/i })[0]
-    );
+    // Pay solo (3x ₹699 = ₹2,097) -> solo CTA says Lock Pass, not Send Links
+    expect(screen.queryByRole('button', { name: /Send Links/i })).not.toBeInTheDocument();
+    await user.click(screen.getAllByRole('button', { name: /Pay ₹2,097 & Lock Pass/i })[0]);
     act(() => {
       vi.advanceTimersByTime(700);
     });
@@ -537,9 +494,7 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     expect(screen.getByText('Squad Passes Confirmed')).toBeInTheDocument();
     expect(screen.getByText('1/1 Paid')).toBeInTheDocument();
     expect(screen.getByText('Paid via Paytm')).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: /Edit Squad/i })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Edit Squad/i })).not.toBeInTheDocument();
 
     // Browser back to #split gets the freshly reset Split Pay (4 members, default ₹449 tier, 15:00 ticking hold)
     act(() => {
@@ -549,7 +504,7 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
     expect(screen.getByText('Your Squad (4)')).toBeInTheDocument();
     expect(screen.getByText('15:00')).toBeInTheDocument();
     expect(
-      screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0]
+      screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0],
     ).toBeInTheDocument();
 
     // Verify timer actively ticks after popstate back
@@ -566,9 +521,7 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
 
     await user.click(screen.getByRole('button', { name: /Split 4-Way/i }));
     await user.click(screen.getByRole('button', { name: 'PhonePe' }));
-    await user.click(
-      screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0]
-    );
+    await user.click(screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0]);
     act(() => {
       vi.advanceTimersByTime(700);
     });
@@ -584,9 +537,266 @@ describe('THALAM exhaustive edge cases & multi-flow regression suite', () => {
 
     // Corrupt localStorage fails closed without crashing
     reloaded.unmount();
+    window.localStorage.removeItem('thalam_hold_expires_at');
     window.localStorage.setItem('thalam_booked_pass', '{bad-json');
     window.location.hash = '#pass';
     render(<App />);
     expect(screen.getByText('No Squad Passes Yet')).toBeInTheDocument();
+  });
+
+  it('shows accurate checkout copy for custom split and solo mode, preserves booked pass during edits, and restores custom UPI ID', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /Split 4-Way/i }));
+    await user.click(screen.getByRole('button', { name: 'Custom amounts' }));
+    expect(screen.getAllByText('Your custom share').length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText('Your 1/4 share')).not.toBeInTheDocument();
+
+    // Pay with a custom UPI ID
+    await user.click(screen.getByRole('button', { name: /Or enter another UPI ID/i }));
+    await user.type(screen.getByLabelText('Enter custom UPI ID'), 'diya@okhdfcbank');
+    await user.click(screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0]);
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
+    expect(screen.getByText('Paid via diya@okhdfcbank')).toBeInTheDocument();
+
+    // Demo share links use non-live example domain
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    await user.click(screen.getAllByRole('button', { name: 'Copy Link' })[0]);
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('https://thalam.example/pay/'));
+
+    // Reopen Edit Squad -> custom UPI ID is preserved; editing does not wipe saved bookedPass from localStorage
+    await user.click(screen.getByRole('button', { name: 'Edit Squad' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Rohan Menon' }));
+    expect(window.localStorage.getItem('thalam_booked_pass')).toBeTruthy();
+
+    // Navigate back to My Passes without re-paying -> prior confirmed pass is still intact
+    await user.click(screen.getByRole('button', { name: /All Kochi Gigs/i }));
+    await user.click(screen.getAllByRole('button', { name: 'My Passes' })[0]);
+    expect(screen.getByText('THLM-KOC-4X-SQU')).toBeInTheDocument();
+    expect(screen.getByText('Paid via diya@okhdfcbank')).toBeInTheDocument();
+
+    // Reopening Edit Squad from that pass restores the custom UPI input value
+    await user.click(screen.getByRole('button', { name: 'Edit Squad' }));
+    await user.click(screen.getByRole('button', { name: 'Equal split' }));
+    expect((screen.getByLabelText('Enter custom UPI ID') as HTMLInputElement).value).toBe(
+      'diya@okhdfcbank',
+    );
+  });
+
+  it('persists dark mode, syncs theme-color meta, persists hold timer deadline across reloads, and renders ErrorBoundary fallback', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    let themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (!themeMeta) {
+      themeMeta = document.createElement('meta');
+      themeMeta.setAttribute('name', 'theme-color');
+      themeMeta.setAttribute('content', '#FDF9F5');
+      document.head.appendChild(themeMeta);
+    }
+
+    const firstRender = render(<App />);
+
+    // Toggle dark mode -> persisted in localStorage and theme-color meta updated
+    await user.click(screen.getAllByRole('button', { name: /Switch to dark mode/i })[0]);
+    expect(window.localStorage.getItem('thalam_theme')).toBe('dark');
+    expect(themeMeta.getAttribute('content')).toBe('#141311');
+
+    // Start squad hold and let 2 minutes pass
+    await user.click(screen.getByRole('button', { name: /Split 4-Way/i }));
+    act(() => {
+      vi.advanceTimersByTime(120 * 1000);
+    });
+    expect(screen.getByText('13:00')).toBeInTheDocument();
+
+    // Full reload on #split preserves dark mode and remaining hold time
+    firstRender.unmount();
+    window.location.hash = '#split';
+    render(<App />);
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(themeMeta.getAttribute('content')).toBe('#141311');
+    expect(screen.getByText('13:00')).toBeInTheDocument();
+
+    // ErrorBoundary shows clean fallback on render error
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+      <ErrorBoundary>
+        <BrokenChild />
+      </ErrorBoundary>,
+    );
+    expect(screen.getByText('Something went wrong')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reload THALAM' })).toBeInTheDocument();
+    consoleErrorSpy.mockRestore();
+  });
+
+  it('restores pending custom UPI ID when reloading directly on #split and blocks checkout on expired hold deadlines', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    // 1. Seed a pending bookedPass with custom UPI ID directly in localStorage and mount on #split
+    window.localStorage.setItem(
+      'thalam_booked_pass',
+      JSON.stringify({
+        eventId: 'hanumankind-kochi',
+        tierId: 'squad-standing',
+        ticketCount: 4,
+        members: [
+          {
+            id: 'm1',
+            name: 'Diya (You)',
+            initial: 'D',
+            handle: '@diya',
+            paid: true,
+            isSelf: true,
+            avatarTone: 'primary',
+          },
+          {
+            id: 'm2',
+            name: 'Arjun Nair',
+            initial: 'A',
+            handle: '@arjun.n',
+            paid: false,
+            isSelf: false,
+            avatarTone: 'secondary',
+          },
+        ],
+        shares: { m1: 898, m2: 898 },
+        splitMode: 'equal',
+        selectedUpi: 'GPay',
+        useCustomUpi: true,
+        customUpiId: 'diya@okhdfcbank',
+        paidMethodLabel: 'diya@okhdfcbank',
+        bookingRef: 'THLM-KOC-4X-SQU',
+      }),
+    );
+    window.location.hash = '#split';
+    const pendingRender = render(<App />);
+
+    expect(await screen.findByText('Paid')).toBeInTheDocument();
+    expect(screen.getAllByText(/Paid via diya@okhdfcbank/i).length).toBeGreaterThanOrEqual(1);
+    // Editing the split reveals the payment method selector with the restored custom UPI ID
+    await user.click(screen.getByRole('button', { name: 'Custom amounts' }));
+    expect((screen.getByLabelText('Enter custom UPI ID') as HTMLInputElement).value).toBe(
+      'diya@okhdfcbank',
+    );
+    pendingRender.unmount();
+
+    // 2. Seed an expired hold deadline directly in localStorage and mount on #split
+    window.localStorage.removeItem('thalam_booked_pass');
+    window.localStorage.setItem('thalam_hold_expires_at', String(Date.now() - 10_000));
+    window.location.hash = '#split';
+    render(<App />);
+
+    expect(await screen.findByRole('button', { name: 'Re-hold' })).toBeInTheDocument();
+    await user.click(screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0]);
+    expect(screen.getByRole('alert')).toHaveTextContent(/pass hold expired/i);
+
+    // Re-holding restores 15:00 timer and clears expiry alert
+    await user.click(screen.getByRole('button', { name: 'Re-hold' }));
+    expect(screen.getByText('15:00')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('traps Tab and Shift+Tab inside CityPickerSheet and AddFriendSheet, restores trigger focus, and passes axe-core across screens', async () => {
+    const assertNoSeriousA11yViolations = async (root: HTMLElement) => {
+      const results = await axe.run(root, {
+        rules: {
+          'color-contrast': { enabled: false },
+        },
+      });
+      const seriousViolations = results.violations.filter(
+        (v) => v.impact === 'critical' || v.impact === 'serious',
+      );
+      expect(seriousViolations).toEqual([]);
+    };
+
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+
+    // Home view axe-core check
+    await assertNoSeriousA11yViolations(container);
+
+    // CityPickerSheet: focus enters dialog, Shift+Tab wraps to last button, Tab wraps to first button, Escape restores trigger
+    const cityTrigger = screen.getByRole('button', { name: /Selected city Kochi/i });
+    cityTrigger.focus();
+    await user.click(cityTrigger);
+    const cityDialog = screen.getByRole('dialog');
+    await assertNoSeriousA11yViolations(container);
+    expect(cityDialog.contains(document.activeElement)).toBe(true);
+
+    const cityButtons = within(cityDialog).getAllByRole('button');
+    const lastCityButton = cityButtons[cityButtons.length - 1];
+    const firstCityButton = cityButtons[0];
+
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(lastCityButton);
+
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: false });
+    expect(document.activeElement).toBe(firstCityButton);
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(cityTrigger);
+
+    // Concert Detail view axe-core check
+    await user.click(screen.getByRole('button', { name: /Pick Passes/i }));
+    await screen.findAllByRole('button', { name: /Continue to Squad Split/i });
+    await assertNoSeriousA11yViolations(container);
+
+    // Split with Squad view (custom mode + AddFriendSheet) axe-core and focus-trap check
+    await user.click(screen.getAllByRole('button', { name: /Continue to Squad Split/i })[0]);
+    await screen.findByRole('button', { name: 'Custom amounts' });
+    await user.click(screen.getByRole('button', { name: 'Custom amounts' }));
+    await assertNoSeriousA11yViolations(container);
+
+    const addFriendTrigger = screen.getByRole('button', { name: 'Add friend' });
+    addFriendTrigger.focus();
+    await user.click(addFriendTrigger);
+    const addDialog = screen.getByRole('dialog');
+    await assertNoSeriousA11yViolations(container);
+    expect(addDialog.contains(document.activeElement)).toBe(true);
+
+    const closeAddBtn = within(addDialog).getByRole('button', {
+      name: 'Close add friend sheet',
+    });
+    const submitAddBtn = within(addDialog).getByRole('button', {
+      name: 'Add to Squad Split',
+    });
+
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(submitAddBtn);
+
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: false });
+    expect(document.activeElement).toBe(closeAddBtn);
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(addFriendTrigger);
+
+    // Booked QR Pass view (pending & settled) axe-core check
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const fakeUser = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    await fakeUser.click(screen.getByRole('button', { name: 'Equal split' }));
+    await fakeUser.click(screen.getAllByRole('button', { name: /Pay ₹449 & Send Links/i })[0]);
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
+    await screen.findByText('THLM-KOC-4X-SQU');
+    await assertNoSeriousA11yViolations(container);
+
+    // Mark remaining 3 friends paid -> verify all-paid QR pass view passes axe-core
+    await fakeUser.click(screen.getAllByRole('button', { name: 'Mark Paid' })[0]);
+    await fakeUser.click(screen.getAllByRole('button', { name: 'Mark Paid' })[0]);
+    await fakeUser.click(screen.getAllByRole('button', { name: 'Mark Paid' })[0]);
+    expect(screen.getByText('4/4 Paid')).toBeInTheDocument();
+    await assertNoSeriousA11yViolations(container);
   });
 });

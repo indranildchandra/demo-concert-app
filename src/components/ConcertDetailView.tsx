@@ -1,15 +1,8 @@
-import React, { useState } from 'react';
-import {
-  ArrowLeft,
-  Calendar,
-  MapPin,
-  Minus,
-  Plus,
-  Check,
-  Music2,
-} from 'lucide-react';
-import { ConcertEvent, PassTier } from '../types';
+import { ArrowLeft, Calendar, Check, MapPin, Minus, Music2, Plus } from 'lucide-react';
+import type React from 'react';
+import { useState } from 'react';
 import { formatINR } from '../data/bookingData';
+import type { ConcertEvent, PassTier } from '../types';
 
 interface ConcertDetailViewProps {
   event: ConcertEvent;
@@ -36,8 +29,7 @@ export const ConcertDetailView: React.FC<ConcertDetailViewProps> = ({
 }) => {
   const [heroImgFailed, setHeroImgFailed] = useState(false);
 
-  const selectedTier =
-    tiers.find((t) => t.id === selectedTierId) ?? tiers[0];
+  const selectedTier = tiers.find((t) => t.id === selectedTierId) ?? tiers[0];
   const totalAmount = selectedTier.pricePerPass * ticketCount;
   const approxPerFriend = Math.round(totalAmount / Math.max(1, squadCount));
 
@@ -81,9 +73,7 @@ export const ConcertDetailView: React.FC<ConcertDetailViewProps> = ({
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#2B201C] to-[#141311] text-[#FDF9F5] p-6 text-center">
                   <Music2 className="w-10 h-10 text-[#FFB59E]" />
-                  <span className="font-headline text-[20px] font-bold">
-                    {event.title}
-                  </span>
+                  <span className="font-headline text-[20px] font-bold">{event.title}</span>
                 </div>
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-[#1C1C19]/85 via-[#1C1C19]/25 to-transparent" />
@@ -183,9 +173,7 @@ export const ConcertDetailView: React.FC<ConcertDetailViewProps> = ({
             {/* Ticket Count Stepper */}
             <section className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-[16px] border border-light-outline-variant dark:border-dark-outline-variant p-4 flex items-center justify-between gap-3">
               <div>
-                <h3 className="font-headline text-[16px] font-bold">
-                  Number of Passes
-                </h3>
+                <h3 className="font-headline text-[16px] font-bold">Number of Passes</h3>
                 <p className="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   Split across 1 to 8 squad members
                 </p>
@@ -223,7 +211,8 @@ export const ConcertDetailView: React.FC<ConcertDetailViewProps> = ({
                   {formatINR(totalAmount)}
                 </div>
                 <div className="font-label text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                  {ticketCount}x {selectedTier.name} · ~{formatINR(approxPerFriend)} each ({squadCount}-way)
+                  {ticketCount}x {selectedTier.name} · ~{formatINR(approxPerFriend)} each (
+                  {squadCount}-way)
                 </div>
               </div>
 

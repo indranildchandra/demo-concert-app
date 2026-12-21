@@ -3,24 +3,26 @@
 ## Automated checks
 
 ```bash
-bun install      # CI: bun install --frozen-lockfile
-bun run lint     # tsc --noEmit
-bun run test     # vitest run (jsdom + Testing Library). Not `bun test`, which is Bun's own runner.
-bun run check    # lint + test + production build
+bun install           # CI: bun install --frozen-lockfile
+bun run lint          # strict tsc --noEmit
+bun run lint:biome    # Biome lint (src, vite.config.ts, vitest.config.ts)
+bun run format:check  # Biome formatting check
+bun run test          # vitest run (jsdom + Testing Library + axe-core). Not `bun test`, which is Bun's own runner.
+bun run check         # lint + lint:biome + test + production build
 ```
 
-CI (`.github/workflows/ci.yml`) runs `bun install --frozen-lockfile` and `bun run check` on every push and pull request to `main`. The frozen install fails if `bun.lock` does not match `package.json`, so commit both together.
+CI (`.github/workflows/ci.yml`) runs two jobs on every push and pull request to `main`: `verify` (`bun install --frozen-lockfile` and `bun run check`), followed by `visual-check` (Playwright running `scripts/capture_screenshots.py` against `vite preview` and uploading screenshots on failure). Dependabot (`.github/dependabot.yml`) opens weekly npm and monthly GitHub Actions update PRs. The frozen install fails if `bun.lock` does not match `package.json`, so commit both together. If installing with npm instead of Bun, pass `--legacy-peer-deps` because `esbuild` is pinned to `^0.25.0` against Vite 8's optional peer range (`^0.27.0 || ^0.28.0`).
 
 Test files:
 
-- `src/test/bookingData.test.ts`: catalog integrity (6 cities, unique IDs, valid image assets), nearest-city mapping, equal-split rounding, INR and countdown formatting
+- `src/test/bookingData.test.ts`: catalog integrity (6 cities, unique IDs, valid `.webp` image assets), nearest-city mapping, equal-split integer remainder invariant (1 to 8 members, remainder assigned to lead payer), `en-IN` INR formatting (including lakhs), and countdown formatting boundaries
 - `src/test/appRegression.test.tsx`: default state, city switching, GPS success, failure and stale callbacks, My Passes empty state, hold lifecycle, custom split resets, add/remove/Undo, UPI validation, timer expiry and Re-hold, popstate history, theme toggle
-- `src/test/edgeCasesAndFlows.test.tsx`: search and genre empty states, missing geolocation, non-featured gigs and the 1 to 8 pass bounds, Add Friend validation, pass preservation across cities, back navigation, broken image fallback, timer not ticking before a hold, 15:00 deep-link timer, unassigned pass warning (including responsive wrapping), post-pay back guard, modal scroll locking, custom-split row alignment, home-only theme toggle, settled squad Split Pay reset, two-line QR pass card title, and `localStorage` pass persistence across reloads
+- `src/test/edgeCasesAndFlows.test.tsx`: search and genre empty states, missing geolocation, non-featured gigs and the 1 to 8 pass bounds, Add Friend validation, pass preservation across cities, back navigation, broken image fallback, timer not ticking before a hold, 15:00 deep-link timer, unassigned pass warning (including responsive wrapping), post-pay back guard, modal scroll locking with forward `Tab` and backward `Shift+Tab` focus wrapping and trigger focus restoration on both `CityPickerSheet` and `AddFriendSheet`, custom-split row alignment, home-only theme toggle, settled squad Split Pay reset, two-line QR pass card title, `localStorage` persistence for pass/theme/hold deadline across reloads, direct `#split` reload restoring pending custom UPI ID, expired `thalam_hold_expires_at` blocking checkout until `Re-hold`, solo & custom split checkout labels, Edit Squad pass preservation and custom UPI restoration, ErrorBoundary fallback, and `axe-core` checks across Home, Concert Detail, Split with Squad, Booked QR Pass (pending and settled), and both open modal sheets
 - `src/test/setup.ts`: jest-dom matchers, a `window.scrollTo` stub, and per-test cleanup of localStorage, URL hash and theme
 
 These tests run in jsdom, so they cannot see layout. The screenshot run below covers that.
 
-## Screenshot run (visual check, layout check and smoke test)
+## Screenshot run (visual check, layout check, a11y audit and smoke test)
 
 `scripts/capture_screenshots.py` drives a real Chromium through the main flow at three sizes and writes `demo/screenshots/<device>/*.webp`. It exits non-zero if:
 
@@ -28,6 +30,7 @@ These tests run in jsdom, so they cannot see layout. The screenshot run below co
 - the page throws an error
 - any two visible text or control elements overlap within the same layer (page, fixed bar or dialog), checked at the top, middle and bottom of every captured screen
 - a control is hidden under the fixed header or bottom tab bar at the start or end of a page
+- `axe-core` finds any `critical` or `serious` WCAG accessibility violation
 
 ```bash
 bun run build

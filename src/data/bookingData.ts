@@ -1,4 +1,4 @@
-import { CityInfo, ConcertEvent, PassTier, QuickContact, SquadMember } from '../types';
+import type { CityInfo, ConcertEvent, PassTier, QuickContact, SquadMember } from '../types';
 
 export const CITIES: CityInfo[] = [
   {
@@ -87,7 +87,7 @@ export const PASS_TIERS: PassTier[] = [
   },
 ];
 
-const PASS_ARTWORK = '/src/assets/images/thalam_pass_artwork_1796220922469.jpg';
+const PASS_ARTWORK = '/src/assets/images/thalam_pass_artwork_1796220922469.webp';
 
 export const CONCERT_CATALOG: ConcertEvent[] = [
   // Kochi
@@ -102,7 +102,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
     venue: 'Bolgatty Palace Event Grounds, Kochi',
     dateLabel: 'Sat, 21 Dec',
     doorsLabel: 'Gates 6:30 PM · Show 8:00 PM',
-    heroImage: '/src/assets/images/hanumankind_kochi_concert_1796220922089.jpg',
+    heroImage: '/src/assets/images/hanumankind_kochi_concert_1796220922089.webp',
     passArtwork: PASS_ARTWORK,
     featured: true,
     tiers: PASS_TIERS,
@@ -118,7 +118,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
     venue: 'Marine Drive Waterfront Stage, Kochi',
     dateLabel: 'Sun, 29 Dec',
     doorsLabel: 'Gates 5:30 PM · Show 7:00 PM',
-    heroImage: '/src/assets/images/thaikkudam_harbour_live_1796221152705.jpg',
+    heroImage: '/src/assets/images/thaikkudam_harbour_live_1796221152705.webp',
     passArtwork: PASS_ARTWORK,
     tiers: [
       {
@@ -137,10 +137,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
         name: 'Stagefront Pit',
         pricePerPass: 899,
         tagline: 'Front pit enclosure · Limited capacity',
-        perks: [
-          'Direct stagefront acoustic sweet spot',
-          'Dedicated entry lane from Jetty gate',
-        ],
+        perks: ['Direct stagefront acoustic sweet spot', 'Dedicated entry lane from Jetty gate'],
       },
     ],
   },
@@ -155,7 +152,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
     venue: 'Durbar Hall Heritage Grounds, Ernakulam',
     dateLabel: 'Fri, 3 Jan',
     doorsLabel: 'Gates 6:00 PM · Show 7:30 PM',
-    heroImage: '/src/assets/images/avial_indie_grounds_1796221153415.jpg',
+    heroImage: '/src/assets/images/avial_indie_grounds_1796221153415.webp',
     passArtwork: PASS_ARTWORK,
     tiers: [
       {
@@ -174,10 +171,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
         name: 'Verandah Seated',
         pricePerPass: 749,
         tagline: 'Shaded heritage verandah seating',
-        perks: [
-          'Reserved heritage verandah chair',
-          'Complimentary artisanal filter kaapi',
-        ],
+        perks: ['Reserved heritage verandah chair', 'Complimentary artisanal filter kaapi'],
       },
     ],
   },
@@ -192,7 +186,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
     venue: 'Pepper House Laterite Yard, Fort Kochi',
     dateLabel: 'Sat, 11 Jan',
     doorsLabel: 'Gates 7:30 PM · Late Set till 11:30 PM',
-    heroImage: '/src/assets/images/fort_kochi_bass_night_1796221155206.jpg',
+    heroImage: '/src/assets/images/fort_kochi_bass_night_1796221155206.webp',
     passArtwork: PASS_ARTWORK,
     tiers: [
       {
@@ -211,10 +205,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
         name: 'Boothside Gallery',
         pricePerPass: 649,
         tagline: 'Side-stage loft behind DJ console',
-        perks: [
-          'Behind-the-decks loft access',
-          'Fast-track ferry pier exit shuttle',
-        ],
+        perks: ['Behind-the-decks loft access', 'Fast-track ferry pier exit shuttle'],
       },
     ],
   },
@@ -231,7 +222,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
     venue: 'Birla Auditorium Lawns, Jaipur',
     dateLabel: 'Sat, 28 Dec',
     doorsLabel: 'Gates 6:00 PM · Show 7:45 PM',
-    heroImage: '/src/assets/images/jaipur_palace_hiphop_1796908748381.jpg',
+    heroImage: '/src/assets/images/jaipur_palace_hiphop_1796908748381.webp',
     passArtwork: PASS_ARTWORK,
     featured: true,
     tiers: [
@@ -251,10 +242,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
         name: 'Jharokha VIP Deck',
         pricePerPass: 1099,
         tagline: 'Elevated sandstone gallery view',
-        perks: [
-          'Reserved gallery sightline',
-          'Express entry lane & tour poster',
-        ],
+        perks: ['Reserved gallery sightline', 'Express entry lane & tour poster'],
       },
     ],
   },
@@ -269,7 +257,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
     venue: 'Jawahar Kala Kendra Courtyard, Jaipur',
     dateLabel: 'Sun, 5 Jan',
     doorsLabel: 'Gates 5:30 PM · Show 7:00 PM',
-    heroImage: '/src/assets/images/avial_indie_grounds_1796221153415.jpg',
+    heroImage: '/src/assets/images/avial_indie_grounds_1796221153415.webp',
     passArtwork: PASS_ARTWORK,
     tiers: [
       {
@@ -277,20 +265,14 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
         name: 'Amphitheatre Squad',
         pricePerPass: 449,
         tagline: 'Open-air stone steps & lawn',
-        perks: [
-          'Unreserved amphitheatre seating',
-          'Instant squad UPI link split',
-        ],
+        perks: ['Unreserved amphitheatre seating', 'Instant squad UPI link split'],
       },
       {
         id: 'jkk-front',
         name: 'Stage Floor Standing',
         pricePerPass: 699,
         tagline: 'Close-up acoustic & synth zone',
-        perks: [
-          'Direct floor access in front of stage',
-          'Priority gate entry',
-        ],
+        perks: ['Direct floor access in front of stage', 'Priority gate entry'],
       },
     ],
   },
@@ -307,7 +289,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
     venue: 'Brilliant Convention Grounds, Indore',
     dateLabel: 'Sat, 4 Jan',
     doorsLabel: 'Gates 6:30 PM · Show 8:15 PM',
-    heroImage: '/src/assets/images/indore_electronic_stage_1796908749092.jpg',
+    heroImage: '/src/assets/images/indore_electronic_stage_1796908749092.webp',
     passArtwork: PASS_ARTWORK,
     featured: true,
     tiers: [
@@ -327,10 +309,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
         name: 'Front Console Pit',
         pricePerPass: 949,
         tagline: 'Barricade zone · Fast-track gate',
-        perks: [
-          'Front-of-stage barricade access',
-          'Dedicated check-in lane',
-        ],
+        perks: ['Front-of-stage barricade access', 'Dedicated check-in lane'],
       },
     ],
   },
@@ -345,7 +324,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
     venue: 'Daly College Open Grounds, Indore',
     dateLabel: 'Fri, 10 Jan',
     doorsLabel: 'Gates 5:45 PM · Show 7:30 PM',
-    heroImage: '/src/assets/images/thaikkudam_harbour_live_1796221152705.jpg',
+    heroImage: '/src/assets/images/thaikkudam_harbour_live_1796221152705.webp',
     passArtwork: PASS_ARTWORK,
     tiers: [
       {
@@ -353,10 +332,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
         name: 'Campus Squad Standing',
         pricePerPass: 399,
         tagline: 'Student-friendly group pricing',
-        perks: [
-          'Main amphitheatre standing zone',
-          'Zero-fee UPI squad split links',
-        ],
+        perks: ['Main amphitheatre standing zone', 'Zero-fee UPI squad split links'],
       },
     ],
   },
@@ -373,7 +349,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
     venue: 'Kasthuri Textile Mill Yard, Coimbatore',
     dateLabel: 'Sat, 28 Dec',
     doorsLabel: 'Gates 6:00 PM · Show 7:30 PM',
-    heroImage: '/src/assets/images/coimbatore_rock_mill_1796908747670.jpg',
+    heroImage: '/src/assets/images/coimbatore_rock_mill_1796908747670.webp',
     passArtwork: PASS_ARTWORK,
     featured: true,
     tiers: [
@@ -393,10 +369,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
         name: 'Mezzanine Loft',
         pricePerPass: 899,
         tagline: 'Elevated iron-balcony viewing',
-        perks: [
-          'Shaded upper mill gallery access',
-          'Signed setlist print',
-        ],
+        perks: ['Shaded upper mill gallery access', 'Signed setlist print'],
       },
     ],
   },
@@ -411,7 +384,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
     venue: 'Codissia Open Air Grounds, Coimbatore',
     dateLabel: 'Sun, 12 Jan',
     doorsLabel: 'Gates 6:15 PM · Show 7:45 PM',
-    heroImage: '/src/assets/images/hanumankind_kochi_concert_1796220922089.jpg',
+    heroImage: '/src/assets/images/hanumankind_kochi_concert_1796220922089.webp',
     passArtwork: PASS_ARTWORK,
     tiers: [
       {
@@ -419,10 +392,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
         name: 'Squad Floor Standing',
         pricePerPass: 399,
         tagline: 'Open-air pit · UPI split enabled',
-        perks: [
-          'General standing pit access',
-          'Live parai & hip-hop ensemble',
-        ],
+        perks: ['General standing pit access', 'Live parai & hip-hop ensemble'],
       },
     ],
   },
@@ -439,7 +409,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
     venue: 'Tagore Open Amphitheatre Plaza, Chandigarh',
     dateLabel: 'Sat, 4 Jan',
     doorsLabel: 'Gates 6:00 PM · Show 7:30 PM',
-    heroImage: '/src/assets/images/chandigarh_plaza_live_1796908750227.jpg',
+    heroImage: '/src/assets/images/chandigarh_plaza_live_1796908750227.webp',
     passArtwork: PASS_ARTWORK,
     featured: true,
     tiers: [
@@ -459,10 +429,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
         name: 'Upper Terrace Pass',
         pricePerPass: 799,
         tagline: 'Elevated concrete gallery',
-        perks: [
-          'Unobstructed upper terrace view',
-          'Express entry gate',
-        ],
+        perks: ['Unobstructed upper terrace view', 'Express entry gate'],
       },
     ],
   },
@@ -477,7 +444,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
     venue: 'Leisure Valley Grounds, Sector 10, Chandigarh',
     dateLabel: 'Sat, 11 Jan',
     doorsLabel: 'Gates 6:30 PM · Show 8:00 PM',
-    heroImage: '/src/assets/images/indore_electronic_stage_1796908749092.jpg',
+    heroImage: '/src/assets/images/indore_electronic_stage_1796908749092.webp',
     passArtwork: PASS_ARTWORK,
     tiers: [
       {
@@ -485,10 +452,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
         name: 'Squad Bass Lawn',
         pricePerPass: 599,
         tagline: 'Main lawn · Instant 4-way UPI split',
-        perks: [
-          'Festival lawn standing access',
-          'Instant WhatsApp UPI split links',
-        ],
+        perks: ['Festival lawn standing access', 'Instant WhatsApp UPI split links'],
       },
     ],
   },
@@ -505,7 +469,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
     venue: 'Kalamandira Open Amphitheatre, Mysuru',
     dateLabel: 'Sun, 29 Dec',
     doorsLabel: 'Gates 5:45 PM · Show 7:15 PM',
-    heroImage: '/src/assets/images/coimbatore_rock_mill_1796908747670.jpg',
+    heroImage: '/src/assets/images/coimbatore_rock_mill_1796908747670.webp',
     passArtwork: PASS_ARTWORK,
     featured: true,
     tiers: [
@@ -533,7 +497,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
     venue: 'Chamundi Vihar Grounds, Mysuru',
     dateLabel: 'Sat, 11 Jan',
     doorsLabel: 'Gates 6:30 PM · Show 8:00 PM',
-    heroImage: '/src/assets/images/fort_kochi_bass_night_1796221155206.jpg',
+    heroImage: '/src/assets/images/fort_kochi_bass_night_1796221155206.webp',
     passArtwork: PASS_ARTWORK,
     tiers: [
       {
@@ -541,10 +505,7 @@ export const CONCERT_CATALOG: ConcertEvent[] = [
         name: 'Squad Pit Standing',
         pricePerPass: 399,
         tagline: 'Open ground pit · UPI split enabled',
-        perks: [
-          'Ground floor standing access',
-          'Zero-fee UPI squad splitting',
-        ],
+        perks: ['Ground floor standing access', 'Zero-fee UPI squad splitting'],
       },
     ],
   },
@@ -648,7 +609,5 @@ export function computeEqualShares(total: number, count: number): number[] {
   const n = Math.max(1, count);
   const base = Math.floor(total / n);
   const remainder = total - base * n;
-  return Array.from({ length: n }, (_, index) =>
-    index === 0 ? base + remainder : base
-  );
+  return Array.from({ length: n }, (_, index) => (index === 0 ? base + remainder : base));
 }

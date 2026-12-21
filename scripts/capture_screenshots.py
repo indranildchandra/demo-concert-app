@@ -27,6 +27,7 @@ from playwright.sync_api import sync_playwright
 BASE = os.environ.get("THALAM_URL", "http://127.0.0.1:4173/")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "demo", "screenshots")
+AXE_PATH = os.path.join(ROOT, "node_modules", "axe-core", "axe.min.js")
 
 DEVICES = {
     "mobile": dict(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True),
@@ -110,6 +111,25 @@ OVERLAP_JS = r"""
 ALLOWED = ("Clear search",)
 
 
+def check_a11y(page, device, name):
+    if not os.path.exists(AXE_PATH):
+        return
+    if not page.evaluate("() => typeof window.axe !== 'undefined'"):
+        page.add_script_tag(path=AXE_PATH)
+    violations = page.evaluate(
+        """async () => {
+            const results = await window.axe.run(document, {
+                resultTypes: ['violations'],
+            });
+            return results.violations
+                .filter((v) => v.impact === 'critical' || v.impact === 'serious')
+                .map((v) => `${v.impact}: ${v.id} (${v.help}) [${v.nodes.length} node(s)]`);
+        }"""
+    )
+    for v in violations:
+        failures.append(f"[{device}] {name} a11y {v}")
+
+
 def check_layout(page, device, name):
     height = page.evaluate("document.documentElement.scrollHeight")
     vh = page.viewport_size["height"]
@@ -120,6 +140,7 @@ def check_layout(page, device, name):
             if not any(a in issue for a in ALLOWED):
                 failures.append(f"[{device}] {name} (scroll {y}px): {issue}")
     page.evaluate("window.scrollTo(0, 0)")
+    check_a11y(page, device, name)
 
 
 def visible(locator):

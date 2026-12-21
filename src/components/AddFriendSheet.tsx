@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { X, UserPlus, Check } from 'lucide-react';
-import { AvatarTone, QuickContact, SquadMember } from '../types';
+import { Check, UserPlus, X } from 'lucide-react';
+import type React from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useModalDialog } from '../hooks/useModalDialog';
+import type { AvatarTone, QuickContact, SquadMember } from '../types';
 
 interface AddFriendSheetProps {
   isOpen: boolean;
@@ -22,41 +24,21 @@ export const AddFriendSheet: React.FC<AddFriendSheetProps> = ({
   const [name, setName] = useState('');
   const [handle, setHandle] = useState('');
   const [error, setError] = useState('');
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useModalDialog(isOpen, panelRef, onClose);
 
   useEffect(() => {
     if (!isOpen) {
       setName('');
       setHandle('');
       setError('');
-      return;
     }
-
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevBodyOverscroll = document.body.style.overscrollBehavior;
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
-    document.body.style.overscrollBehavior = 'none';
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.documentElement.style.overflow = prevHtmlOverflow;
-      document.body.style.overflow = prevBodyOverflow;
-      document.body.style.overscrollBehavior = prevBodyOverscroll;
-    };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const normalizedExisting = new Set(
-    existingHandles.map((h) => h.toLowerCase().trim())
-  );
+  const normalizedExisting = new Set(existingHandles.map((h) => h.toLowerCase().trim()));
 
   const handleQuickAdd = (contact: QuickContact) => {
     if (normalizedExisting.has(contact.handle.toLowerCase())) return;
@@ -85,9 +67,7 @@ export const AddFriendSheet: React.FC<AddFriendSheetProps> = ({
     }
 
     const formattedHandle =
-      rawHandle.startsWith('@') || rawHandle.includes('@')
-        ? rawHandle
-        : `@${rawHandle}`;
+      rawHandle.startsWith('@') || rawHandle.includes('@') ? rawHandle : `@${rawHandle}`;
 
     if (normalizedExisting.has(formattedHandle.toLowerCase())) {
       setError('This friend is already in your squad.');
@@ -112,11 +92,17 @@ export const AddFriendSheet: React.FC<AddFriendSheetProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-friend-title"
-      onClick={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') onClose();
+      }}
     >
       <div
-        className="w-full max-w-[430px] md:max-w-md max-h-[88vh] overflow-y-auto overscroll-contain touch-pan-y bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface rounded-t-[24px] md:rounded-[20px] border-t md:border border-light-on-surface dark:border-dark-outline-variant p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-xl transition-transform duration-200 ease-out"
-        onClick={(e) => e.stopPropagation()}
+        ref={panelRef}
+        tabIndex={-1}
+        className="w-full max-w-[430px] md:max-w-md max-h-[88vh] overflow-y-auto overscroll-contain touch-pan-y bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface rounded-t-[24px] md:rounded-[20px] border-t md:border border-light-on-surface dark:border-dark-outline-variant p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-xl transition-transform duration-200 ease-out focus:outline-none"
       >
         <div className="w-10 h-1 bg-light-outline-variant dark:bg-dark-outline-variant rounded-full mx-auto mb-4 md:hidden" />
 
@@ -143,9 +129,7 @@ export const AddFriendSheet: React.FC<AddFriendSheetProps> = ({
           </p>
           <div className="grid grid-cols-2 gap-2">
             {quickContacts.map((contact) => {
-              const alreadyAdded = normalizedExisting.has(
-                contact.handle.toLowerCase()
-              );
+              const alreadyAdded = normalizedExisting.has(contact.handle.toLowerCase());
               return (
                 <button
                   key={contact.id}

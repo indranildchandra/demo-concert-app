@@ -27,8 +27,11 @@ The overlap check now runs every time the screenshots are regenerated, so a layo
 
 No open user-facing issues.
 
+## Pending enhancements
+
+- **Real QR code encoding (ISO/IEC 18004):** `BookedQrPassView.tsx` currently renders a deterministic visual hash matrix labeled as a preview (`not scannable`). Replace `buildQrPattern` with a real QR code encoder (encoding the demo booking payload) if real phone scanning is needed.
+- **Regenerate `demo/screenshots/`:** Re-run `scripts/capture_screenshots.py` (locally with Playwright or via the CI `visual-check` job) so reference screenshots reflect the latest demo disclaimers, QR preview caption, solo/custom split labels, and `axe-core` audit pass.
+
 ## Housekeeping (not user-facing)
 
-- `package.json` lists `@google/genai`, `express`, `dotenv` and `motion`, but nothing under `src/` imports them. `metadata.json` declares `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API`, but the app makes no Gemini calls. These come from the AI Studio template. Remove them, or keep them if Gemini features are planned.
-- `package.json` still has the template name `react-example`.
-- `.env.example` documents `GEMINI_API_KEY` and `APP_URL`, but the client code reads neither.
+- `metadata.json` still declares `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API` because the AI Studio platform configuration requires keeping it. The app makes no Gemini calls.

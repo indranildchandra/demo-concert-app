@@ -1,23 +1,18 @@
-import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  Check,
   CheckCircle2,
   Clock,
+  Compass,
   Copy,
-  Check,
   Share2,
   Ticket,
-  Compass,
   Users,
 } from 'lucide-react';
-import {
-  AppView,
-  ConcertEvent,
-  PassTier,
-  SquadMember,
-  UpiAppId,
-} from '../types';
+import type React from 'react';
+import { useMemo, useState } from 'react';
 import { formatCountdown, formatINR } from '../data/bookingData';
+import type { AppView, ConcertEvent, PassTier, SquadMember, UpiAppId } from '../types';
 
 interface BookedQrPassViewProps {
   event: ConcertEvent;
@@ -106,7 +101,7 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
   const buildUpiLink = (member: SquadMember) => {
     const share = shares[member.id] ?? 0;
     const cleanHandle = member.handle.replace(/^@/, '');
-    return `https://thalam.live/pay/${bookingRef}?to=${encodeURIComponent(cleanHandle)}&amt=${share}`;
+    return `https://thalam.example/pay/${bookingRef}?to=${encodeURIComponent(cleanHandle)}&amt=${share}`;
   };
 
   const handleCopyLink = async (member: SquadMember) => {
@@ -192,11 +187,13 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
                     <strong className="font-semibold text-light-on-surface dark:text-dark-on-surface">
                       {event.title}
                     </strong>{' '}
-                    ({ticketCount}x {selectedTier.name}). Pay your share via UPI to unlock your gate pass and send WhatsApp links to your squad.
+                    ({ticketCount}x {selectedTier.name}). Pay your share via UPI to unlock your gate
+                    pass and send WhatsApp links to your squad.
                   </>
                 ) : (
                   <>
-                    Pick a concert in {event.city} or switch cities, choose passes for your squad, and split via UPI to unlock your shared QR gate pass.
+                    Pick a concert in {event.city} or switch cities, choose passes for your squad,
+                    and split via UPI to unlock your shared QR gate pass.
                   </>
                 )}
               </p>
@@ -246,9 +243,7 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
               className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant"
             >
               <Compass className="w-5 h-5" />
-              <span className="font-label text-[11px] font-semibold tracking-tight">
-                Discover
-              </span>
+              <span className="font-label text-[11px] font-semibold tracking-tight">Discover</span>
             </button>
 
             <button
@@ -257,9 +252,7 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
               className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant"
             >
               <Users className="w-5 h-5" />
-              <span className="font-label text-[11px] font-semibold tracking-tight">
-                Split Pay
-              </span>
+              <span className="font-label text-[11px] font-semibold tracking-tight">Split Pay</span>
             </button>
 
             <button
@@ -268,9 +261,7 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
               className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-light-primary dark:text-dark-primary"
             >
               <Ticket className="w-5 h-5" />
-              <span className="font-label text-[11px] font-semibold tracking-tight">
-                My Passes
-              </span>
+              <span className="font-label text-[11px] font-semibold tracking-tight">My Passes</span>
             </button>
           </div>
         </nav>
@@ -362,7 +353,7 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
                       const y = Math.floor(idx / 21);
                       return (
                         <rect
-                          key={idx}
+                          key={`${x}-${y}`}
                           x={x}
                           y={y}
                           width={1}
@@ -377,8 +368,8 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
                 <div className="text-center">
                   <p className="font-label text-[13px] font-semibold text-light-on-surface dark:text-dark-on-surface">
                     {allPaid
-                      ? 'Active Gate Pass · Ready to Scan'
-                      : 'Provisional Hold · Unlocks when squad settles'}
+                      ? 'Demo Gate Pass · Visual preview (not scannable)'
+                      : 'Demo Hold · Visual QR preview (not scannable)'}
                   </p>
                   <p className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5 tabular-nums">
                     {event.doorsLabel}
@@ -403,9 +394,7 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
             <section className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-[16px] border border-light-outline-variant dark:border-dark-outline-variant p-4 md:p-5 flex flex-col gap-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-headline text-[20px] font-bold">
-                    Squad Split Status
-                  </h2>
+                  <h2 className="font-headline text-[20px] font-bold">Squad Split Status</h2>
                   <p className="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5 tabular-nums">
                     {paidCount} of {members.length} shares settled
                   </p>
@@ -567,9 +556,7 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
             className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant"
           >
             <Compass className="w-5 h-5" />
-            <span className="font-label text-[11px] font-semibold tracking-tight">
-              Discover
-            </span>
+            <span className="font-label text-[11px] font-semibold tracking-tight">Discover</span>
           </button>
 
           <button
@@ -578,9 +565,7 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
             className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-light-on-surface-variant dark:text-dark-on-surface-variant"
           >
             <Users className="w-5 h-5" />
-            <span className="font-label text-[11px] font-semibold tracking-tight">
-              Split Pay
-            </span>
+            <span className="font-label text-[11px] font-semibold tracking-tight">Split Pay</span>
           </button>
 
           <button
@@ -590,9 +575,7 @@ export const BookedQrPassView: React.FC<BookedQrPassViewProps> = ({
             className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-light-primary dark:text-dark-primary"
           >
             <Ticket className="w-5 h-5" />
-            <span className="font-label text-[11px] font-semibold tracking-tight">
-              My Passes
-            </span>
+            <span className="font-label text-[11px] font-semibold tracking-tight">My Passes</span>
           </button>
         </div>
       </nav>

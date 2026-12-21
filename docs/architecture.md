@@ -13,10 +13,12 @@ There is no router library. `App.tsx` holds a `view` value of type `AppView` (`h
 
 `navigateTo(view)` is the only way to change screens. It pushes a history entry, scrolls to top, and records where the user came from (`splitBackTarget`, `passBackTarget`) so the in-app back arrow returns to the right screen. A `popstate` listener keeps browser back and forward in sync with `view`.
 
-Two overlays sit on top of any screen:
+Two overlays sit on top of any screen, sharing `useModalDialog` (`src/hooks/useModalDialog.ts`) for background scroll locking, Escape dismissal, `Tab` focus trapping, and focus restoration:
 
 - `CityPickerSheet`: bottom sheet on mobile, modal on desktop
 - `AddFriendSheet`: same pattern
+
+Secondary screens (`ConcertDetailView`, `SplitSquadView`, `BookedQrPassView`) are lazy-loaded via `React.lazy` and `Suspense` so the initial Home bundle stays small. `ErrorBoundary` (`src/components/ErrorBoundary.tsx`) wraps the root app in `src/main.tsx`.
 
 ## State model
 
@@ -27,11 +29,11 @@ All state is owned by `App.tsx` and passed down as props. Components do not keep
 - **Squad:** `members` (seeded from `INITIAL_SQUAD_MEMBERS`), `removedMember` for Undo
 - **Split:** `splitMode` (`equal | custom`), per-member `customAmount`
 - **Payment:** `selectedUpi`, `useCustomUpi`, `customUpiId`, `confirmedPaymentLabel`
-- **Hold:** `hasActiveHold`, `countdownSeconds` (15 minutes). A hold starts only when the user enters `#split`. The timer ticks once a second while a hold is active.
-- **Booking:** `hasBookedPass` and `bookedPass`. `hasBookedPass` is set when payment is confirmed and passed to `SplitSquadView`, so navigating back to `#split` shows the paid state instead of a second checkout. Changing the gig, tier, count, or squad resets it. `bookedPass` is a snapshot of the confirmed booking (gig, tier, pass count, members, shares, payment method, booking reference) that backs My Passes and is persisted in `localStorage` under `thalam_booked_pass` so confirmed passes survive page reloads. Settling every share resets the Split Pay draft through `resetSplitDraftState` while `bookedPass` keeps the confirmed pass.
-- **Theme:** `isDark`. Not persisted.
+- **Hold:** `hasActiveHold`, `countdownSeconds` (15 minutes). A hold starts only when the user enters `#split`, and its expiry deadline is persisted in `localStorage` under `thalam_hold_expires_at` so reloads preserve remaining time. The timer ticks once a second while a hold or pending pass is active.
+- **Booking:** `hasBookedPass` and `bookedPass`. `hasBookedPass` is set when payment is confirmed and passed to `SplitSquadView`, so navigating back to `#split` shows the paid state instead of a second checkout. Changing the gig, tier, count, or squad resets `hasBookedPass` while preserving the last confirmed `bookedPass` snapshot until a replacement booking is paid (or the gig is switched). `bookedPass` is persisted in `localStorage` under `thalam_booked_pass` so confirmed passes survive page reloads, including custom UPI selection (`useCustomUpi`, `customUpiId`). Settling every share resets the Split Pay draft through `resetSplitDraftState` while `bookedPass` keeps the confirmed pass.
+- **Theme:** `isDark`. Persisted in `localStorage` under `thalam_theme`, and synced to `<meta name="theme-color">`.
 
-Changing the selected gig goes through `resetEventBookingState`, which clears the hold, the booking, custom shares and paid flags so stale numbers never carry across gigs.
+Changing the selected gig goes through `resetEventBookingState` (which delegates to `resetSplitDraftState`), clearing the hold (`thalam_hold_expires_at`), `hasBookedPass`, custom shares, UPI draft (`useCustomUpi`, `customUpiId`), and paid flags so stale numbers never carry across gigs while keeping any previously confirmed `bookedPass` intact until a replacement booking is paid.
 
 ## Money
 
@@ -39,7 +41,7 @@ Changing the selected gig goes through `resetEventBookingState`, which clears th
 - `computeEqualShares(total, count)` splits a total into whole-rupee shares and adds the whole remainder to the first share (the payer, "You"), so shares always add up to the total exactly.
 - Custom splits must add up to the total before payment is allowed.
 
-There is no real payment. "Pay & Send Links" waits 650 ms and then confirms. Share links use `navigator.share` when available and fall back to the clipboard.
+There is no real payment or scannable QR encoding. "Pay & Send Links" (or "Pay & Lock Pass" for a solo pass) waits 650 ms and then confirms. The gate pass renders a deterministic 21x21 visual QR preview (explicitly labeled not scannable). Share links use the non-live `https://thalam.example/pay/...` domain with `navigator.share` when available and fall back to the clipboard.
 
 ## Location
 
@@ -54,7 +56,8 @@ There is no real payment. "Pay & Send Links" waits 650 ms and then confirms. Sha
 
 ## Build notes
 
-- `vite.config.ts` copies `src/assets` into `dist/` after the build, so root-relative image paths keep working in production. Do not remove that plugin.
+- `vite.config.ts` copies `src/assets` into `dist/` after the build, so root-relative WebP image paths keep working in production. Do not remove that plugin.
+- `vite.config.ts` uses `import.meta.dirname` for Vite 8 native config compatibility.
 - HMR and file watching are disabled when `DISABLE_HMR=true`. AI Studio sets this.
 
 ## Where this came from

@@ -37,10 +37,8 @@ describe('bookingData catalog and financial helpers', () => {
     ]);
 
     for (const assetPath of assetPaths) {
-      const absPath = path.resolve(
-        process.cwd(),
-        assetPath.replace(/^\//, '')
-      );
+      expect(assetPath).toMatch(/\.webp$/);
+      const absPath = path.resolve(process.cwd(), assetPath.replace(/^\//, ''));
       expect(fs.existsSync(absPath)).toBe(true);
     }
   });
@@ -56,13 +54,30 @@ describe('bookingData catalog and financial helpers', () => {
     expect(computeEqualShares(1796, 4)).toEqual([449, 449, 449, 449]);
     expect(computeEqualShares(1000, 3)).toEqual([334, 333, 333]);
     expect(computeEqualShares(449, 0)).toEqual([449]);
+    expect(computeEqualShares(0, 4)).toEqual([0, 0, 0, 0]);
+
+    for (let count = 1; count <= 8; count++) {
+      const total = 1999;
+      const base = Math.floor(total / count);
+      const remainder = total - base * count;
+      const result = computeEqualShares(total, count);
+      expect(result).toHaveLength(count);
+      expect(result.reduce((sum, n) => sum + n, 0)).toBe(total);
+      expect(result[0]).toBe(base + remainder);
+      expect(result.slice(1).every((n) => n === base)).toBe(true);
+    }
   });
 
   it('formats INR amounts and countdown timers safely', () => {
+    expect(formatINR(0)).toBe('₹0');
     expect(formatINR(1796)).toBe('₹1,796');
+    expect(formatINR(125000)).toBe('₹1,25,000');
     expect(formatINR(449.4)).toBe('₹449');
+    expect(formatCountdown(3600)).toBe('60:00');
     expect(formatCountdown(900)).toBe('15:00');
     expect(formatCountdown(465)).toBe('07:45');
+    expect(formatCountdown(59)).toBe('00:59');
+    expect(formatCountdown(0)).toBe('00:00');
     expect(formatCountdown(-10)).toBe('00:00');
   });
 });
