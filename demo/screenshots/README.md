@@ -25,4 +25,4 @@ Every folder has the same fourteen screens:
 
 Full-page images are captured by resizing the viewport to the page height, not with Playwright's stitched full-page mode, so the fixed tab bar sits at the bottom where it belongs.
 
-Captured on 16 Dec 2026 from `main` at `792e6de`. These captures predate the latest demo disclaimers, non-scannable QR preview caption, solo/custom split labels, and `axe-core` check; re-run `scripts/capture_screenshots.py` (or the CI `visual-check` job) to refresh them. Open issues and pending items are in `docs/issues.md`.
+Captured on 21 Dec 2026 from `main` at `1c876b4`, with the overlap and `axe-core` checks passing. Open issues and pending items are in `docs/issues.md`.
