@@ -5,6 +5,8 @@
 ![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-972C02.svg)
 ![React 19](https://img.shields.io/badge/React-19-0051D5.svg)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-005588.svg)
+[![Google AI Studio](https://img.shields.io/badge/Google_AI_Studio-Open_App-4285F4.svg?logo=google&logoColor=white)](https://ai.studio/apps/d0d1ce51-a6cd-49b3-bd94-b9c9d11abf99?fullscreenApplet=true)
+[![Stitch Design](https://img.shields.io/badge/Stitch-Design_Project-34A853.svg?logo=google&logoColor=white)](https://stitch.google.com/projects/747670333790819567)
 
 ## Project References
 
@@ -22,14 +24,13 @@ Reference captures of the full booking flow at three device sizes. The full list
 - Tablet (820 x 1180): [demo/screenshots/tablet](demo/screenshots/tablet)
 - Desktop (1440 x 900): [demo/screenshots/desktop](demo/screenshots/desktop)
 
-**Mobile: discover, pick passes, split with squad, gate pass, all shares settled**
+**Mobile: discover, pick passes, split with squad, gate pass**
 
 <p>
   <img src="demo/screenshots/mobile/01-home-discovery.webp" width="200" alt="Home and gig discovery on mobile" />
   <img src="demo/screenshots/mobile/07-concert-detail-pass-selection.webp" width="200" alt="Concert detail and pass selection on mobile" />
   <img src="demo/screenshots/mobile/08-squad-split-equal.webp" width="200" alt="Squad split on mobile" />
   <img src="demo/screenshots/mobile/11-booked-qr-pass.webp" width="200" alt="Booked QR pass on mobile" />
-  <img src="demo/screenshots/mobile/14-qr-pass-all-settled.webp" width="200" alt="QR pass with all squad shares settled on mobile" />
 </p>
 
 **Tablet: home and squad split**
