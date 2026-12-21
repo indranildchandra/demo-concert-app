@@ -40,7 +40,7 @@ jobs:
             sleep 0.5
           done
           python scripts/capture_screenshots.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: screenshot-diff-artifacts
